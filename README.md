@@ -13,3 +13,7 @@
 - Баланс и история последних 10 ставок в `localStorage` (с `try/catch`).
 - Звуки через Web Audio API, без аудиофайлов.
 - Тёмная тема «салон»: чёрный лак, сусальное золото и слоновая кость, игры на сукне с кожаным бортом и прострочкой, орнаменты ар-деко, адаптивная вёрстка с таб-баром на телефоне.
+
+## Иконки
+- [game-icons.net](https://game-icons.net): slot-machine, rolling-dices, hourglass, sound-on, sound-off. Авторы Lorc и Delapouite, лицензия [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- [IconOven](https://iconoven.com/icons): roulette-wheel, лицензия MIT.
