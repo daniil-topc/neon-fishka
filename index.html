@@ -38,7 +38,10 @@
   --r-s:10px;--r-m:14px;--r-l:20px;
   --serif:"Prata",Georgia,"Times New Roman",serif;
   --sans:Onest,system-ui,"Segoe UI",Arial,sans-serif;
-  --ease:cubic-bezier(.2,.8,.2,1);
+  /* движение: кривые из скилла animate (Emil Kowalski) */
+  --ease-out:cubic-bezier(.23,1,.32,1);       /* вход/выход, нажатия */
+  --ease-in-out:cubic-bezier(.77,0,.175,1);  /* движение по экрану */
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* обои ар-деко: веера-чешуя, почти невидимые */
   --deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23d6b46a' stroke-width='1'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0M-40 80a40 40 0 0 1 80 0M-30 80a30 30 0 0 1 60 0M-20 80a20 20 0 0 1 40 0M-10 80a10 10 0 0 1 20 0M40 80a40 40 0 0 1 80 0M50 80a30 30 0 0 1 60 0M60 80a20 20 0 0 1 40 0M70 80a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E");
@@ -121,17 +124,17 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:400;line-height:1.15;lett
 @media(max-width:520px){.bal small{display:none}.bal output{font-size:17px}.topbar{flex-wrap:nowrap;gap:8px}.topbar .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topbar .bal{margin-left:auto}}
 
 /* ===== кнопки: одна форма, две роли ===== */
-.btn,.play{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-s);font-weight:600;transition:background .2s,border-color .2s,transform .15s var(--ease),color .2s,filter .2s,box-shadow .2s}
+.btn,.play{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-s);font-weight:600;transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,filter 200ms ease,box-shadow 200ms ease,transform 160ms var(--ease-out)}
 .btn{background:rgba(214,180,106,.03);border:1px solid rgba(214,180,106,.32);color:var(--ink)}
-.btn:hover:not(:disabled){background:rgba(214,180,106,.08);border-color:rgba(214,180,106,.6);transform:translateY(-1px)}
-.btn:active:not(:disabled),.play:active:not(:disabled){transform:translateY(1px)}
+.btn:hover:not(:disabled){background:rgba(214,180,106,.08);border-color:rgba(214,180,106,.6)}
+.btn:active:not(:disabled),.play:active:not(:disabled){transform:scale(.97)}
 .btn.icon{width:50px;min-height:50px;padding:0}
 .btn.tall{min-height:50px}
 .btn svg{width:24px;height:24px}
 .btn.low{background:var(--metal);border-color:var(--gold-lo);color:var(--on-gold)} /* мало фишек: пополнение становится главным действием */
 .play{min-height:56px;padding:0 32px;flex:1 1 200px;background:var(--metal);color:var(--on-gold);border:1px solid var(--gold-lo);font-size:17px;font-weight:700;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,245,215,.45);
       box-shadow:inset 0 1px 0 rgba(255,250,230,.75),inset 0 -2px 0 rgba(90,60,10,.25),0 12px 26px -14px rgba(214,180,106,.85)}
-.play:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,250,230,.75),inset 0 -2px 0 rgba(90,60,10,.25),0 16px 30px -14px rgba(214,180,106,.95)}
+.play:hover:not(:disabled){filter:brightness(1.07);box-shadow:inset 0 1px 0 rgba(255,250,230,.75),inset 0 -2px 0 rgba(90,60,10,.25),0 16px 30px -14px rgba(214,180,106,.95)}
 .play:disabled{opacity:1;filter:grayscale(.85) brightness(.55)}
 
 /* ===== раздел «Столы» ===== */
@@ -146,9 +149,9 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:400;line-height:1.15;lett
   .gc{flex:0 0 80%;scroll-snap-align:center}
 }
 .gc{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border-radius:var(--r-l);background:var(--lacquer);border:1px solid var(--line);
-    box-shadow:inset 0 1px 0 rgba(243,220,154,.05),0 24px 40px -28px #000;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+    box-shadow:inset 0 1px 0 rgba(243,220,154,.05),0 24px 40px -28px #000;transition:transform .25s var(--ease-out),border-color .25s,box-shadow .25s}
 .gc::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,180,106,.06);border-radius:16px;pointer-events:none} /* внутренняя рамка */
-.gc:hover{transform:translateY(-2px);border-color:var(--line2)}
+.gc:hover{border-color:var(--line2)}
 .gc.on{border-color:rgba(214,180,106,.75);box-shadow:inset 0 1px 0 rgba(243,220,154,.08),0 0 0 1px rgba(214,180,106,.2),0 20px 44px -24px rgba(214,180,106,.45)}
 .gc:has(.go:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
 .vis{position:relative;overflow:hidden;display:grid;place-items:center;height:140px;margin-bottom:8px;border-radius:var(--r-m);pointer-events:none;
@@ -218,7 +221,7 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:400;line-height:1.15;lett
 .strip{will-change:transform}
 .sym{height:var(--cell);display:grid;place-items:center;user-select:none}
 .sym svg{width:min(70%,calc(var(--cell)*.7));height:70%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
-.land .sym svg{animation:land .38s var(--ease)}
+.land .sym svg{animation:land .38s var(--ease-out)}
 @keyframes land{0%{transform:translateY(-14%)}60%{transform:translateY(5%)}100%{transform:none}}
 .sym.hit{background:radial-gradient(circle,rgba(214,180,106,.6),transparent 70%)}
 .sym.hit svg{animation:hit .6s ease-in-out infinite alternate}
@@ -280,9 +283,9 @@ td:not(:first-child){font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chipb{--c:#2f6fb5;position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font:700 13px/1 var(--sans);
   background:radial-gradient(circle,var(--c) 0 55%,transparent 56%),repeating-conic-gradient(#efe6d0 0 11deg,var(--c) 11deg 45deg);
-  box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .2s var(--ease),box-shadow .2s}
+  box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .2s var(--ease-out),box-shadow .2s}
 .chipb::before{content:"";position:absolute;inset:21%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.55)}
-.chipb:hover:not(:disabled){transform:translateY(-2px)}
+
 .chipb[aria-pressed=true]{transform:translateY(-5px);box-shadow:inset 0 0 0 3px var(--c),0 0 0 3px #123f2b,0 0 0 5px var(--gold),0 12px 18px rgba(0,0,0,.6)}
 .c10{--c:#2f6fb5}.c50{--c:#b8272f}.c100{--c:#17784b}.c500{--c:#1a1a1a}.c1000{--c:#b08a3a}
 .tot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r-m);background:rgba(0,0,0,.28);border:1px solid rgba(214,180,106,.25)}
@@ -291,9 +294,9 @@ td:not(:first-child){font-weight:600}
 .stage .btn{background:rgba(0,0,0,.25);border-color:rgba(214,180,106,.35)}
 .stage .btn:hover:not(:disabled){background:rgba(0,0,0,.36)}
 .board{margin-top:34px;display:grid;gap:4px;grid-template-columns:minmax(38px,.9fr) repeat(12,minmax(0,1fr));grid-auto-rows:50px}
-.cell{position:relative;display:grid;place-items:center;border-radius:6px;font:600 15px var(--sans);color:#fff;border:1px solid rgba(230,200,140,.5);background:transparent;grid-column:var(--dc);grid-row:var(--dr);transition:transform .1s,box-shadow .2s,background .2s}
+.cell{position:relative;display:grid;place-items:center;border-radius:6px;font:600 15px var(--sans);color:#fff;border:1px solid rgba(230,200,140,.5);background:transparent;grid-column:var(--dc);grid-row:var(--dr);transition:transform 160ms var(--ease-out),box-shadow 200ms ease,background-color 200ms ease}
 .cell:hover:not(:disabled){box-shadow:inset 0 0 0 2px rgba(255,240,200,.8)}
-.cell:active:not(:disabled){transform:scale(.95)}
+.cell:active:not(:disabled){transform:scale(.97)}
 .cell.r{background:linear-gradient(180deg,#c9333b,#a1222a)}
 .cell.b{background:linear-gradient(180deg,#1d1d1d,#0c0c0c)}
 .cell.z{background:linear-gradient(180deg,#1d8a58,#11633e)}
@@ -371,26 +374,79 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
 
 /* ===== уведомления и крупный выигрыш ===== */
 .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(92vw,400px);pointer-events:none}
-.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r-m);background:linear-gradient(180deg,#1e1a14,#15120e);border:1px solid var(--line2);box-shadow:0 16px 32px rgba(0,0,0,.6);font-weight:600;animation:tin .3s var(--ease)}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r-m);background:linear-gradient(180deg,#1e1a14,#15120e);border:1px solid var(--line2);box-shadow:0 16px 32px rgba(0,0,0,.6);font-weight:600;transition:opacity 400ms ease,transform 400ms ease}
+@starting-style{.toast{opacity:0;transform:translateY(100%)}}
+.toast.out{opacity:0;transform:translateY(100%)}
 .toast::before{content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);background:var(--muted)}
 .toast.win::before{background:var(--win)}
 .toast.err::before{background:var(--loss)}
-@keyframes tin{from{opacity:0;transform:translateY(10px)}}
 .bw{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 45%,rgba(60,44,14,.65),rgba(4,3,2,.94) 65%);overflow:hidden}
 .bw[hidden]{display:none}
+.bw{transition:opacity 300ms var(--ease-out)}
 .bwc{position:relative;z-index:1;text-align:center;padding:44px clamp(28px,6vw,68px) 34px;border-radius:24px;background:var(--lacquer);border:1px solid rgba(214,180,106,.65);
-     box-shadow:0 0 0 6px rgba(214,180,106,.06),0 40px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(243,220,154,.1);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+     box-shadow:0 0 0 6px rgba(214,180,106,.06),0 40px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(243,220,154,.1);transition:opacity 300ms var(--ease-out),transform 300ms var(--ease-out)}
 .bwc::before{content:"";position:absolute;inset:8px;border:1px solid rgba(214,180,106,.22);border-radius:17px;pointer-events:none} /* двойная рамка */
 .bwc p{margin:0;font:400 clamp(36px,7vw,58px)/1.05 var(--serif);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 .bwc .rule{margin:18px auto}
 .bwc output{display:block;margin:0 0 8px;font:700 clamp(30px,7vw,46px)/1.1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
 .bwc small{display:block;color:var(--muted);margin-bottom:26px;font-size:15px}
 .bwc .play{flex:none;min-width:210px}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
 .coinf{position:absolute;top:-50px;width:32px;height:32px;animation:fall linear forwards}
 .coinf svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 @keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== движение (скиллы animate и choreograph, Emil Kowalski) ===== */
+/* нажатие: мгновенный отклик на всё, что нажимается */
+.seg button,.tabbar button,.nav,.chipb{transition-property:background-color,color,box-shadow,transform;transition-duration:200ms,200ms,200ms,160ms;transition-timing-function:ease,ease,ease,var(--ease-out)}
+.seg button:active:not(:disabled),.tabbar button:active,.nav:active,.chipb:active:not(:disabled):not([aria-pressed=true]){transform:scale(.97)}
+/* подъём при наведении только там, где есть мышь: на телефоне hover «залипает» */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover:not(:disabled):not(:active),.play:hover:not(:disabled):not(:active){transform:translateY(-1px)}
+  .gc:hover{transform:translateY(-2px)}
+  .chipb:hover:not(:disabled):not([aria-pressed=true]){transform:translateY(-2px)}
+}
+/* загрузка страницы: один оркестрованный момент. Карточки столов волной,
+   паузы сокращаются (0, 70, 120, 150 мс), первая поднимается выше остальных */
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,8px))}}
+.cards .gc{animation:rise 500ms var(--ease-out) backwards}
+.cards .gc:nth-child(1){--y:14px}
+.cards .gc:nth-child(2){animation-delay:70ms}
+.cards .gc:nth-child(3){animation-delay:120ms}
+.cards .gc:nth-child(4){animation-delay:150ms}
+/* смена игры: почти незаметная подмена, без волны (это делают десятки раз) */
+.panel{transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.panel{opacity:0;transform:translateY(6px)}}
+/* крупный выигрыш: карточка (ведущая) выходит из 0.96, содержимое следом волной */
+@starting-style{.bw{opacity:0}.bwc{opacity:0;transform:scale(.96)}}
+.bwc>*{animation:rise 450ms var(--ease-out) backwards}
+.bwc>p{--y:14px;animation-delay:60ms}
+.bwc>.rule{--y:0px;animation-delay:110ms}          /* украшение: только проявляется */
+.bwc>output{--y:10px;animation-delay:150ms}
+.bwc>small{--y:6px;animation-delay:180ms}
+.bwc>.play{--y:6px;animation-delay:200ms}
+.bw.closing{opacity:0;transition-duration:200ms}   /* выход короче входа, всё разом */
+.bw.closing .bwc{opacity:0;transform:scale(.96);transition-duration:200ms}
+/* выигрышные линии слотов: открываются слева направо после остановки барабанов (JS, WAAPI) */
+.sym.hit svg{animation-iteration-count:6}          /* выигрышные символы пульсируют три раза, а не вечно */
+/* новая фишка на сукне ложится сверху */
+@keyframes chipIn{from{opacity:0;transform:translateY(-8px) scale(.9)}}
+.cell .chip.new{animation:chipIn 200ms var(--ease-out)}
+/* новая строка истории появляется на своём месте */
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}}
+.hist li.new{animation:rowIn 250ms var(--ease-out)}
+
+/* меньше движения: убираем перемещения, оставляем проявление */
+@media (prefers-reduced-motion:reduce){
+  @keyframes rise{from{opacity:0}}
+  @keyframes chipIn{from{opacity:0}}
+  @keyframes rowIn{from{opacity:0}}
+  @starting-style{.panel{transform:none}.toast{transform:none}.bwc{transform:none}}
+  .toast.out,.bw.closing .bwc{transform:none}
+  .btn:active,.play:active,.seg button:active,.tabbar button:active,.nav:active,.chipb:active,.cell:active{transform:none!important}
+  .chipb[aria-pressed=true]{transform:none}
+  .cab.spinning .lights i,.sym.hit svg,.land .sym svg{animation:none}
+  .wheel,.bring{transition-duration:200ms}
+}
 </style>
 </head>
 <body>
@@ -822,12 +878,13 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
     const box = $('toasts'), el = document.createElement('div');
     el.className = 'toast ' + kind; el.textContent = text; box.append(el);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => el.remove(), 2600);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 2600);
   }
-  let bwTimer = 0, bwBack = null;
+  let bwTimer = 0, bwClose = 0, bwBack = null;
   function bigWin(amount, sub) {
     const bw = $('bigwin'), out = $('bwAmt'), rain = $('rain');
     if (bw.hidden) bwBack = document.activeElement; // вернём фокус сюда после закрытия
+    clearTimeout(bwClose); bw.classList.remove('closing'); // если закрывалось, разворачиваем обратно
     bw.hidden = false; $('bwSub').textContent = sub;
     const t0 = performance.now(), dur = RM ? 1 : 1500;
     const step = now => { const k = Math.min(1, (now - t0) / dur); out.textContent = '+' + fmt(amount * (1 - (1 - k) ** 3)); if (k < 1 && !bw.hidden) requestAnimationFrame(step); };
@@ -846,22 +903,25 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
     $('bwOk').focus();
   }
   function closeBW() {
-    if ($('bigwin').hidden) return;
-    $('bigwin').hidden = true; $('rain').innerHTML = ''; clearTimeout(bwTimer);
+    const bw = $('bigwin');
+    if (bw.hidden || bw.classList.contains('closing')) return;
+    clearTimeout(bwTimer); bw.classList.add('closing');
     bwBack?.focus?.(); bwBack = null;
+    bwClose = setTimeout(() => { bw.hidden = true; bw.classList.remove('closing'); $('rain').innerHTML = ''; }, RM ? 0 : 200);
   }
 
   /* ---------- история ---------- */
+  let histNew = false; // строка только что добавлена
   function renderHist() {
     const ul = $('hist');
     $('histCount').textContent = S.history.length;
     if (!S.history.length) { ul.innerHTML = '<li class="empty">Пока ставок нет. Сыграй в любую игру, и здесь появятся последние 10.</li>'; $('net').textContent = ''; return; }
     const GT = { 'Слоты': ['g-slots', 'i-slots'], 'Рулетка': ['g-roul', 'i-roul'], 'Кости': ['g-dice', 'i-dice'] };
-    ul.innerHTML = S.history.map(h => {
+    ul.innerHTML = S.history.map((h, i) => {
       const p = h.win - h.bet;
       const tm = new Date(h.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       const [gc, gi] = GT[h.g] || GT['Слоты'];
-      return `<li><span class="tile ${gc}">${stroke(gi)}</span><span class="g">${esc(h.g)}<small>${esc(tm)}</small></span><span class="p ${p >= 0 ? 'plus' : 'minus'}">${p >= 0 ? '+' : '−'}${fmt(Math.abs(p))}</span><span class="d">${esc(h.d)} · ставка ${fmt(h.bet)}</span></li>`;
+      return `<li${i === 0 && histNew ? ' class="new"' : ''}><span class="tile ${gc}">${stroke(gi)}</span><span class="g">${esc(h.g)}<small>${esc(tm)}</small></span><span class="p ${p >= 0 ? 'plus' : 'minus'}">${p >= 0 ? '+' : '−'}${fmt(Math.abs(p))}</span><span class="d">${esc(h.d)} · ставка ${fmt(h.bet)}</span></li>`;
     }).join('');
     const net = S.history.reduce((a, h) => a + h.win - h.bet, 0);
     $('net').innerHTML = `Итог за ${S.history.length}: <b class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</b>`;
@@ -871,7 +931,7 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
     if (win > 0) change(win);
     S.history.unshift({ g: game, d: detail, bet, win, t: Date.now() });
     S.history = S.history.slice(0, 10);
-    save(); renderHist();
+    save(); histNew = true; renderHist(); histNew = false;
     if (win > 0 && win >= bet * 10) bigWin(win, `${game}: ${detail}`);
     else if (win > 0) { sfx.win(); toast(`+${fmt(win)} · ${game}`, 'win'); }
     else sfx.lose();
@@ -987,6 +1047,10 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
       }
     });
     $('lines').innerHTML = hitLines.map(li => `<polyline points="${LINES[li].map((r, c) => `${c + .5},${r + .5}`).join(' ')}"/>`).join('');
+    // линии «прочерчиваются» слева направо: clip-path через WAAPI, без библиотек
+    if (hitLines.length) $('lines').animate(
+      RM ? [{ opacity: 0 }, { opacity: 1 }] : [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      { duration: 420, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' });
     $('slotMsg').textContent = win > 0 ? `Выигрыш ${fmt(win)}: ${parts.join(', ')}` : (S.balance < 100 ? 'Фишки закончились. Нажми «+5 000» вверху.' : 'Без совпадений. Ещё разок?');
     settle('Слоты', bet, win, win > 0 ? parts.join(', ') : 'без совпадений');
     spinning = false; setSlotUI(false);
@@ -1080,7 +1144,7 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
     $('board').querySelectorAll('.cell').forEach(c => {
       c.querySelector('.chip')?.remove();
       const v = bets[c.dataset.k];
-      if (v) c.insertAdjacentHTML('beforeend', `<span class="chip">${short(v)}</span>`);
+      if (v) c.insertAdjacentHTML('beforeend', `<span class="chip${c.dataset.k === lastBet ? ' new' : ''}">${short(v)}</span>`);
     });
     $('rlTotal').textContent = fmt(total());
     const empty = !total();
@@ -1089,11 +1153,12 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
   function renderLast() {
     $('last').innerHTML = S.rlLast.length ? S.rlLast.map(n => `<span class="ln ${colorOf(n)}">${n}</span>`).join('') : '<span class="mut">Пока пусто</span>';
   }
+  let lastBet = null; // только что поставленная фишка анимируется, остальные стоят
   function placeBet(k) {
     if (rlBusy) return;
     if (total() + chip > S.balance) { toast('Не хватает фишек. Выбери фишку поменьше или пополни баланс.', 'err'); return; }
     bets[k] = (bets[k] || 0) + chip; undo.push([k, chip]);
-    sfx.bet(); renderBets();
+    sfx.bet(); lastBet = k; renderBets(); lastBet = null;
   }
   function rlSpin() {
     if (rlBusy) return;
