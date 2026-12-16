@@ -53,7 +53,17 @@ h1,h2,h3{margin:0;line-height:1.1}
 .topbar h1{font:700 clamp(28px,3.4vw,36px)/1.05 Onest,sans-serif;margin-right:auto}
 .topbar .logo{display:flex;padding:0;margin-right:auto}
 @media(min-width:1000px){.topbar .logo{display:none}}
-@media(max-width:999px){.topbar h1{display:none}}
+@media(max-width:999px){
+ .topbar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* скрыт визуально, но остаётся для скринридера */
+ .app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(17,18,20,.97);border-top:1px solid var(--line)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:12px;color:var(--mut);font:600 13px/1.1 Onest,sans-serif;transition:color .2s}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:#fff}
+.tabbar button.on svg{color:var(--ice)}
+@media(min-width:1000px){.tabbar{display:none}}
 .bal{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .bal small{color:var(--mut);font-size:13px}
 .bal output{font:800 20px/1 Onest,sans-serif;font-variant-numeric:tabular-nums;transition:color .3s}
@@ -76,17 +86,24 @@ h1,h2,h3{margin:0;line-height:1.1}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:26px}
 @media(max-width:1280px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}.gc{flex:0 0 84%;scroll-snap-align:start}}
-.gc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:196px;padding:18px;border-radius:var(--r);border:2px solid transparent;text-align:left;transition:transform .2s,border-color .2s}
+.gc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:200px;padding:18px;border-radius:var(--r);border:2px solid transparent;transition:transform .2s,border-color .2s}
 .gc:hover{transform:translateY(-2px)}
 .gc.on{border-color:#fff}
 .gc h3{position:relative;z-index:1;font:800 21px/1.05 Onest,sans-serif;text-transform:uppercase;max-width:58%}
-.gc p{position:relative;z-index:1;margin:0;font-size:13px;line-height:1.35;color:rgba(255,255,255,.78);max-width:52%}
+.gc p{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.35;color:#fff;max-width:54%}
+.gc h3,.gc p,.gc small{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .gc .art{position:absolute;right:-4px;top:6px;width:48%;max-width:170px;aspect-ratio:1;pointer-events:none}
-.gc .foot{position:relative;z-index:1;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.gc h3,.gc p,.gc .foot>div{pointer-events:none} /* клики проходят сквозь текст к растянутой кнопке */
+.gc .foot{z-index:1;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .gc .foot small{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 .tm{display:flex;gap:4px}
 .tm span{padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.42);font:700 13px Onest,sans-serif;font-variant-numeric:tabular-nums}
-.gc .go{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 22px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:14px;flex:none}
+.gc .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:15px;flex:none;transition:background .2s}
+.gc .go:hover{background:#e6e7ea}
+/* вся карточка кликабельна, но кнопка внутри одна: растягиваем её область на карточку */
+.gc .go::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.gc .go:focus-visible{outline-offset:3px}
+.gc:has(.go:focus-visible){border-color:var(--ice)}
 .g-slots{background:linear-gradient(135deg,#1b2733 0%,#3e7192 55%,#b9e3f7 100%)}
 .g-roul{background:linear-gradient(135deg,#0c1f3b 0%,#1d5aa5 60%,#5fbaff 100%)}
 .g-dice{background:linear-gradient(135deg,#2c165a 0%,#7240e0 55%,#3fd6c1 100%)}
@@ -264,7 +281,6 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     <button class="nav" type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>Кости</button>
     <hr>
     <button class="nav" type="button" id="toHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История<span class="badge" id="histCount">0</span></button>
-    <button class="nav" type="button" id="refillSb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1"/></svg>Бесплатные фишки</button>
     <div class="sbfoot">Только игровые фишки. Их нельзя купить, вывести или обменять на деньги.</div>
   </aside>
 
@@ -287,7 +303,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     <!-- КАРТОЧКИ ИГР -->
     <h2 class="sec">Игры</h2>
     <div class="cards" id="cards">
-      <button type="button" class="gc g-slots" data-tab="slots">
+      <article class="gc g-slots" data-card="slots">
         <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
           <defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8fb3c8"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1520"/><stop offset="1" stop-color="#1d3346"/></linearGradient></defs>
           <ellipse cx="78" cy="146" rx="52" ry="8" fill="rgba(0,0,0,.25)"/>
@@ -302,9 +318,9 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
         </svg>
         <h3>Слоты Frost Seven</h3>
         <p>5 барабанов, 5 линий, до ×5000 за линию</p>
-        <div class="foot"><div><small>Ставка</small><div class="tm"><span>100</span><span>500</span><span>1K</span><span>5K</span></div></div><span class="go">Играть</span></div>
-      </button>
-      <button type="button" class="gc g-roul" data-tab="roulette">
+        <div class="foot"><div><small>Ставка</small><div class="tm"><span>100</span><span>500</span><span>1K</span><span>5K</span></div></div><button class="go" type="button" data-tab="slots" aria-label="Играть в слоты">Играть</button></div>
+      </article>
+      <article class="gc g-roul" data-card="roulette">
         <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
           <ellipse cx="80" cy="148" rx="56" ry="8" fill="rgba(0,0,0,.25)"/>
           <circle cx="80" cy="78" r="64" fill="#0c1f3b" stroke="#dbeeff" stroke-width="5"/>
@@ -317,9 +333,9 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
         </svg>
         <h3>Рулетка Европа</h3>
         <p>Одно зеро, ставки на числа, цвет и дюжины</p>
-        <div class="foot"><div><small>Выплата</small><div class="tm"><span>×2</span><span>×3</span><span>×36</span></div></div><span class="go">Играть</span></div>
-      </button>
-      <button type="button" class="gc g-dice" data-tab="dice">
+        <div class="foot"><div><small>Выплата</small><div class="tm"><span>×2</span><span>×3</span><span>×36</span></div></div><button class="go" type="button" data-tab="roulette" aria-label="Играть в рулетку">Играть</button></div>
+      </article>
+      <article class="gc g-dice" data-card="dice">
         <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
           <ellipse cx="80" cy="146" rx="54" ry="8" fill="rgba(0,0,0,.25)"/>
           <g transform="rotate(-14 62 92)"><rect x="22" y="52" width="80" height="80" rx="18" fill="#f2f0ff"/><rect x="22" y="52" width="80" height="12" rx="6" fill="#ffffff"/><g fill="#5b2bc4"><circle cx="42" cy="72" r="7"/><circle cx="62" cy="92" r="7"/><circle cx="82" cy="112" r="7"/></g></g>
@@ -327,9 +343,9 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
         </svg>
         <h3>Кости Aurora</h3>
         <p>Выбери шанс от 5 до 95%, множитель считается сам</p>
-        <div class="foot"><div><small>Множитель</small><div class="tm"><span>×1.04</span><span>×19.8</span></div></div><span class="go">Играть</span></div>
-      </button>
-      <button type="button" class="gc g-gift" id="refillCard">
+        <div class="foot"><div><small>Множитель</small><div class="tm"><span>×1.04</span><span>×19.8</span></div></div><button class="go" type="button" data-tab="dice" aria-label="Играть в кости">Играть</button></div>
+      </article>
+      <article class="gc g-gift">
         <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
           <ellipse cx="80" cy="146" rx="52" ry="8" fill="rgba(0,0,0,.25)"/>
           <rect x="30" y="70" width="100" height="72" rx="8" fill="#eef3ff"/>
@@ -342,8 +358,8 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
         </svg>
         <h3>+5 000 фишек</h3>
         <p>Закончились фишки? Забирай бесплатно сколько угодно раз</p>
-        <div class="foot"><div><small>На балансе</small><div class="tm" id="balTm"><span>10 000</span></div></div><span class="go">Получить</span></div>
-      </button>
+        <div class="foot"><div><small>На балансе</small><div class="tm" id="balTm"><span>10 000</span></div></div><button class="go" type="button" id="refillCard" aria-label="Получить 5 000 бесплатных фишек">Получить</button></div>
+      </article>
     </div>
 
     <div class="layout">
@@ -463,6 +479,14 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   </main>
 </div>
 
+<!-- ТАБ-БАР (телефон и планшет) -->
+<nav class="tabbar" aria-label="Игры">
+  <button type="button" data-tab="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></svg>Слоты</button>
+  <button type="button" data-tab="roulette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Рулетка</button>
+  <button type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>Кости</button>
+  <button type="button" id="toHist2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
+</nav>
+
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="bw" id="bigwin" hidden role="dialog" aria-modal="true" aria-labelledby="bwT">
   <div id="rain" aria-hidden="true"></div>
@@ -566,9 +590,10 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     while (box.children.length > 3) box.firstChild.remove();
     setTimeout(() => el.remove(), 2600);
   }
-  let bwTimer = 0;
+  let bwTimer = 0, bwBack = null;
   function bigWin(amount, sub) {
     const bw = $('bigwin'), out = $('bwAmt'), rain = $('rain');
+    if (bw.hidden) bwBack = document.activeElement; // вернём фокус сюда после закрытия
     bw.hidden = false; $('bwSub').textContent = sub;
     const t0 = performance.now(), dur = RM ? 1 : 1500;
     const step = now => { const k = Math.min(1, (now - t0) / dur); out.textContent = '+' + fmt(amount * (1 - (1 - k) ** 3)); if (k < 1 && !bw.hidden) requestAnimationFrame(step); };
@@ -584,7 +609,11 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     sfx.big(); clearTimeout(bwTimer); bwTimer = setTimeout(closeBW, 4500);
     $('bwOk').focus();
   }
-  function closeBW() { $('bigwin').hidden = true; $('rain').innerHTML = ''; clearTimeout(bwTimer); }
+  function closeBW() {
+    if ($('bigwin').hidden) return;
+    $('bigwin').hidden = true; $('rain').innerHTML = ''; clearTimeout(bwTimer);
+    bwBack?.focus?.(); bwBack = null;
+  }
 
   /* ---------- история ---------- */
   function renderHist() {
@@ -614,11 +643,14 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   const TABS = ['slots', 'roulette', 'dice'];
   function showTab(id) {
     if (!TABS.includes(id)) id = 'slots';
+    // кнопки навигации (меню, таб-бар, «Играть» на карточках)
     document.querySelectorAll('[data-tab]').forEach(b => {
       const on = b.dataset.tab === id;
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    // сами карточки: белая рамка у активной игры
+    document.querySelectorAll('[data-card]').forEach(c => c.classList.toggle('on', c.dataset.card === id));
     TABS.forEach(t => $('p-' + t).hidden = t !== id);
   }
 
@@ -655,7 +687,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     renderSlotBets();
   }
   function renderSlotBets() {
-    $('slotBets').innerHTML = BETS.map(b => `<button type="button" data-b="${b}" aria-pressed="${S.slotBet === b}">${b === 5000 ? 'Max 5K' : fmt(b)}</button>`).join('');
+    $('slotBets').innerHTML = BETS.map(b => `<button type="button" data-b="${b}" aria-pressed="${S.slotBet === b}">${b === 5000 ? 'Макс 5K' : fmt(b)}</button>`).join('');
     const lb = S.slotBet / 5;
     $('payBody').innerHTML = [...SYM].reverse().map(x => `<tr><td>${x.s}</td>${x.p.map(m => `<td>${fmt(lb * m)}</td>`).join('')}</tr>`).join('');
     $('payNote').textContent = `Суммы для ставки ${fmt(S.slotBet)}: по ${fmt(lb)} на каждую из 5 линий.`;
@@ -778,7 +810,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     let h = `<button type="button" class="cell z" data-k="n0" style="--dc:1;--dr:1/4;--mc:1/4;--mr:1" aria-label="Ставка на 0">0</button>`;
     for (let n = 1; n <= 36; n++) {
       const ci = Math.ceil(n / 3), ri = 3 - ((n - 1) % 3);
-      h += `<button type="button" class="cell ${REDS.has(n) ? 'r' : 'b'}" data-k="n${n}" style="--dc:${ci + 1};--dr:${ri};--mc:${(n - 1) % 3 + 1};--mr:${ci + 1}" aria-label="Ставка на ${n}">${n}</button>`;
+      h += `<button type="button" class="cell ${REDS.has(n) ? 'r' : 'b'}" data-k="n${n}" style="--dc:${ci + 1};--dr:${ri};--mc:${(n - 1) % 3 + 1};--mr:${ci + 1}" aria-label="Ставка на ${n}, ${CNAME[colorOf(n)]}">${n}</button>`;
     }
     DOZ.forEach(([k, l], i) => h += `<button type="button" class="cell o" data-k="${k}" style="--dc:${2 + i * 4}/${6 + i * 4};--dr:4;--mc:${i + 1};--mr:14">${l}</button>`);
     OUT.forEach(([k, l], i) => h += `<button type="button" class="cell o ${k === 'red' ? 'r' : k === 'black' ? 'b' : ''}" data-k="${k}" style="--dc:${2 + i * 2}/${4 + i * 2};--dr:5;--mc:${i % 3 + 1};--mr:${15 + Math.floor(i / 3)}">${l}</button>`);
@@ -801,7 +833,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   }
   function placeBet(k) {
     if (rlBusy) return;
-    if (total() + chip > S.balance) { toast('Не хватает фишек для этой ставки', 'err'); return; }
+    if (total() + chip > S.balance) { toast('Не хватает фишек. Выбери фишку поменьше или пополни баланс.', 'err'); return; }
     bets[k] = (bets[k] || 0) + chip; undo.push([k, chip]);
     sfx.chip(); renderBets();
   }
@@ -896,9 +928,10 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   /* ---------- события ---------- */
   $('snd').addEventListener('click', () => { S.sound = !S.sound; save(); renderSound(); sfx.chip(); });
   $('refill').addEventListener('click', refill);
-  $('refillSb').addEventListener('click', refill);
   $('refillCard').addEventListener('click', refill);
-  $('toHist').addEventListener('click', () => $('histBox').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }));
+  const toHist = () => $('histBox').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  $('toHist').addEventListener('click', toHist);
+  $('toHist2').addEventListener('click', toHist);
   $('bwOk').addEventListener('click', closeBW);
   $('bigwin').addEventListener('click', e => { if (e.target === $('bigwin')) closeBW(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bigwin').hidden) closeBW(); });
@@ -906,8 +939,8 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
     location.hash = b.dataset.tab;
     showTab(b.dataset.tab);
-    // с карточки на телефоне — прокрутить к самой игре
-    if (b.classList.contains('gc') && innerWidth < 1000) $('p-' + b.dataset.tab).scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    // с карточки или таб-бара на телефоне — прокрутить к самой игре
+    if (innerWidth < 1000 && !b.classList.contains('nav')) $('p-' + b.dataset.tab).scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   }));
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
