@@ -2,363 +2,497 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Казино на фишках</title>
-<meta name="claude:search" content="Виртуальное казино на бесплатных игровых фишках без реальных денег: слоты 5×3 с пятью линиями, европейская рулетка с колесом и столом ставок и кости с выбором шанса и множителем. Почти чёрный интерфейс с боковым меню, яркими градиентными карточками игр, белыми кнопками и падающим снегом. Баланс и история последних ставок сохраняются в браузере, есть звуки и пополнение фишек.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1310">
+<title>НеонФишка: казино на бесплатных фишках</title>
+<meta name="description" content="Слоты, европейская рулетка и кости на бесплатных игровых фишках. Без реальных денег.">
+<meta name="claude:search" content="Виртуальное казино НеонФишка на бесплатных игровых фишках без реальных денег: слоты 5×3 с пятью линиями и нарисованными символами, европейская рулетка и кости с выбором шанса. Спокойный тёмно-зелёный интерфейс в духе частного клуба: латунный акцент, слоновая кость, все игры на зелёном сукне с кожаным бортом, заголовки шрифтом Prata. Баланс и история последних ставок сохраняются в браузере, есть звуки и пополнение фишек.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0d0d0e;--panel:#17181b;--panel2:#202226;--line:rgba(255,255,255,.08);--ink:#f0f2f5;--mut:#8d929c;--ice:#7fd8ff;--win:#2fe08f;--red:#ff4d64;--gold:#f7c34c;--r:16px}
+/* =========================================================
+   «Ночной клуб»: интерфейс почти нейтральный, один акцент (латунь),
+   цвет даёт только то, что лежит на столе. Главная деталь: сукно с бортом.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --ground:#0c1310;      /* фон страницы: ночь в зале */
+  --surface:#131c18;     /* панели */
+  --raised:#1a2520;      /* активный пункт, поля */
+  --field:#0f1714;       /* утопленные блоки */
+  --line:rgba(243,238,226,.09);
+  --line2:rgba(243,238,226,.16);
+  --ink:#f3eee2;         /* слоновая кость */
+  --muted:#a3ada6;       /* 7.5:1 на --surface */
+  --brass:#d4a84b;       /* единственный акцент: главная кнопка, выбор, фокус */
+  --brass-hi:#e3bd68;
+  --on-brass:#1a1408;    /* 8.5:1 на латуни */
+  --win:#56d394;
+  --loss:#ef6b6b;
+  --red:#c8323a;--black:#16191a;--green:#1f8a57;
+  --r-s:10px;--r-m:14px;--r-l:20px;
+  --serif:"Prata",Georgia,"Times New Roman",serif;
+  --sans:Onest,system-ui,"Segoe UI",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,Arial,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+html{background:var(--ground)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;
+  background:radial-gradient(1400px 520px at 50% -240px,rgba(212,168,75,.07),transparent 70%),var(--ground)} /* лампа над столом */
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:not-allowed;opacity:.45}
-:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
-h1,h2,h3{margin:0;line-height:1.1}
-.mut{color:var(--mut)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:400;line-height:1.15;letter-spacing:-.005em}
+.mut{color:var(--muted)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
 
-/* снег */
-.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.snow i{position:absolute;top:-20px;color:rgba(255,255,255,.75);font-style:normal;line-height:1;animation:snow linear infinite}
-@keyframes snow{to{transform:translate3d(30px,110vh,0) rotate(360deg)}}
+/* ===== каркас ===== */
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1440px;margin:0 auto;padding:16px max(16px,2vw) 48px}
+@media(min-width:1000px){.app{grid-template-columns:240px minmax(0,1fr);gap:32px;padding-top:24px}}
 
-/* каркас */
-.app{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1440px;margin:0 auto;padding:16px max(16px,2vw) 48px}
-@media(min-width:1000px){.app{grid-template-columns:232px minmax(0,1fr)}}
+/* ===== знак: латунная фишка + имя ===== */
+.logo{display:flex;align-items:center;gap:10px;font:400 21px/1 var(--serif);white-space:nowrap}
+.logo svg{width:32px;height:32px;flex:none;color:var(--brass)}
 
-/* боковое меню */
+/* ===== боковое меню ===== */
 .sb{display:none}
 @media(min-width:1000px){
- .sb{display:flex;flex-direction:column;gap:6px;position:sticky;top:16px;height:calc(100vh - 32px);padding:16px 12px;border-radius:14px;background:linear-gradient(#22262b 0%,#1d1e1f 55%);border:1px solid var(--line)}
+  .sb{display:flex;flex-direction:column;gap:4px;position:sticky;top:24px;height:calc(100vh - 48px);padding:24px 12px 12px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line)}
 }
-.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font:800 19px/1 Onest,sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.logo svg{width:30px;height:30px;flex:none}
-.promo{position:relative;overflow:hidden;border-radius:12px;padding:12px;margin-bottom:10px;background:linear-gradient(120deg,#3b0d14,#a31d2e 60%,#ff7a45);min-height:72px}
-.promo b{display:block;font-weight:800;font-size:15px}
-.promo small{display:block;font-size:13px;color:#ffd9cf;max-width:70%}
-.promo svg{position:absolute;right:-6px;bottom:-8px;width:72px;height:72px}
-.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:#c9ccd2;font-weight:500;text-align:left;width:100%;transition:background .2s,color .2s}
-.nav svg{width:20px;height:20px;flex:none;opacity:.8}
-.nav:hover{background:rgba(255,255,255,.05);color:#fff}
-.nav.on{background:rgba(255,255,255,.09);color:#fff}
-.nav .badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:#ff6a2b;color:#fff;font:700 13px/22px Onest,sans-serif;text-align:center}
-.sb hr{border:0;border-top:1px solid var(--line);margin:8px 4px;width:calc(100% - 8px)}
-.sbfoot{margin-top:auto;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px;color:var(--mut)}
+.sb .logo{padding:0 12px 28px}
+.sbh{padding:0 12px 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.nav{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-s);color:var(--muted);font-weight:500;text-align:left;width:100%;transition:background .2s,color .2s}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{color:var(--ink);background:rgba(243,238,226,.04)}
+.nav.on{color:var(--ink);background:var(--raised)}
+.nav.on svg{color:var(--brass)}
+.nav.on::before{content:"";position:absolute;left:-12px;top:12px;bottom:12px;width:2px;border-radius:0 2px 2px 0;background:var(--brass)}
+.nav .badge{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:var(--field);border:1px solid var(--line);color:var(--ink);font:600 13px/20px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+.sb hr{border:0;border-top:1px solid var(--line);margin:12px;width:calc(100% - 24px)}
+.sbfoot{margin-top:auto;padding:16px;border-radius:var(--r-m);background:var(--field);border:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--muted)}
+.sbfoot b{display:block;color:var(--ink);font:400 17px/1.3 var(--serif);margin-bottom:6px}
 
-/* верхняя панель */
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:18px}
-.topbar h1{font:700 clamp(28px,3.4vw,36px)/1.05 Onest,sans-serif;margin-right:auto}
-.topbar .logo{display:flex;padding:0;margin-right:auto}
+/* ===== верхняя панель ===== */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:32px}
+.topbar h1{font-size:clamp(28px,3vw,36px);margin-right:auto}
+.topbar .logo{margin-right:auto}
 @media(min-width:1000px){.topbar .logo{display:none}}
 @media(max-width:999px){
- .topbar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* скрыт визуально, но остаётся для скринридера */
- .app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
- .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .topbar{margin-bottom:24px}
+  .topbar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* только для скринридера */
+  .app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 }
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(17,18,20,.97);border-top:1px solid var(--line)}
-.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:12px;color:var(--mut);font:600 13px/1.1 Onest,sans-serif;transition:color .2s}
-.tabbar button svg{width:24px;height:24px}
-.tabbar button.on{color:#fff}
-.tabbar button.on svg{color:var(--ice)}
-@media(min-width:1000px){.tabbar{display:none}}
-.bal{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
-.bal small{color:var(--mut);font-size:13px}
-.bal output{font:800 20px/1 Onest,sans-serif;font-variant-numeric:tabular-nums;transition:color .3s}
+.bal{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px 0 8px;border-radius:var(--r-m);background:var(--surface);border:1px solid var(--line)}
+.bal svg{width:30px;height:30px;color:var(--brass);flex:none}
+.bal small{display:block;font-size:13px;font-weight:500;line-height:1;color:var(--muted);margin-bottom:4px}
+.bal output{display:block;font:700 19px/1 var(--sans);font-variant-numeric:tabular-nums;transition:color .3s}
 .bal.up output{color:var(--win)}
-.bal.down output{color:var(--red)}
-.bal svg{width:20px;height:20px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;transition:background .2s,transform .1s}
-.btn:hover:not(:disabled){background:#2b2e33}
-.btn:active:not(:disabled){transform:translateY(1px)}
-.btn.gold{background:linear-gradient(180deg,#ffd46b,#f0a92a);color:#1b1200;border-color:transparent}
-.btn.white{background:#fff;color:#000;border-color:transparent}
-.btn.white:hover:not(:disabled){background:#e6e7ea}
-.btn.icon{width:44px;padding:0}
+.bal.down output{color:var(--loss)}
+@media(max-width:520px){.bal small{display:none}.bal output{font-size:17px}.topbar{flex-wrap:nowrap;gap:8px}.topbar .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topbar .bal{margin-left:auto}}
+
+/* ===== кнопки: одна форма, две роли ===== */
+.btn,.play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-s);font-weight:600;transition:background .2s,border-color .2s,transform .15s var(--ease),color .2s}
+.btn{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.btn:hover:not(:disabled){background:rgba(243,238,226,.05);border-color:rgba(243,238,226,.3);transform:translateY(-1px)}
+.btn:active:not(:disabled),.play:active:not(:disabled){transform:translateY(1px)}
+.btn.icon{width:48px;min-height:48px;padding:0}
+.btn.tall{min-height:48px}
 .btn svg{width:22px;height:22px}
-.btn.low{animation:pulse 1.1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.07)}}
-.sec{font:700 22px/1.2 Onest,sans-serif;margin:0 0 12px}
+.btn.low{background:var(--brass);border-color:var(--brass);color:var(--on-brass)} /* мало фишек: пополнение становится главным действием */
+.play{min-height:56px;padding:0 32px;flex:1 1 200px;background:var(--brass);color:var(--on-brass);font-size:17px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -14px rgba(212,168,75,.8)}
+.play:hover:not(:disabled){background:var(--brass-hi);transform:translateY(-1px)}
 
-/* карточки игр */
-.cards{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:26px}
-@media(max-width:1280px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}.gc{flex:0 0 84%;scroll-snap-align:start}}
-.gc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:200px;padding:18px;border-radius:var(--r);border:2px solid transparent;transition:transform .2s,border-color .2s}
-.gc:hover{transform:translateY(-2px)}
-.gc.on{border-color:#fff}
-.gc h3{position:relative;z-index:1;font:800 21px/1.05 Onest,sans-serif;text-transform:uppercase;max-width:58%}
-.gc p{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.35;color:#fff;max-width:54%}
-.gc h3,.gc p,.gc small{text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.gc .art{position:absolute;right:-4px;top:6px;width:48%;max-width:170px;aspect-ratio:1;pointer-events:none}
-.gc h3,.gc p,.gc .foot>div{pointer-events:none} /* клики проходят сквозь текст к растянутой кнопке */
-.gc .foot{z-index:1;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.gc .foot small{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-.tm{display:flex;gap:4px}
-.tm span{padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.42);font:700 13px Onest,sans-serif;font-variant-numeric:tabular-nums}
-.gc .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:15px;flex:none;transition:background .2s}
-.gc .go:hover{background:#e6e7ea}
-/* вся карточка кликабельна, но кнопка внутри одна: растягиваем её область на карточку */
-.gc .go::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
-.gc .go:focus-visible{outline-offset:3px}
-.gc:has(.go:focus-visible){border-color:var(--ice)}
-.g-slots{background:linear-gradient(135deg,#1b2733 0%,#3e7192 55%,#b9e3f7 100%)}
-.g-roul{background:linear-gradient(135deg,#0c1f3b 0%,#1d5aa5 60%,#5fbaff 100%)}
-.g-dice{background:linear-gradient(135deg,#2c165a 0%,#7240e0 55%,#3fd6c1 100%)}
-.g-gift{background:linear-gradient(135deg,#0e1838 0%,#1c2d69 55%,#e3a63a 100%)}
+/* ===== раздел «Игры» ===== */
+.sec{font-size:22px;margin:0 0 16px}
 
-/* раскладка игры + история */
-.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1280px){.layout{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
-.panel{padding:clamp(16px,2.4vw,26px);border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
+/* ===== карточки столов ===== */
+.cards{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:40px}
+@media(max-width:1320px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 8px;margin:0 -16px 24px;scrollbar-width:none}
+  .cards::-webkit-scrollbar{display:none}
+  .gc{flex:0 0 80%;scroll-snap-align:center}
+}
+.gc{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line);transition:transform .25s var(--ease),border-color .25s}
+.gc:hover{transform:translateY(-2px);border-color:var(--line2)}
+.gc.on{border-color:var(--brass)}
+.gc:has(.go:focus-visible){outline:2px solid var(--brass);outline-offset:3px}
+.vis{position:relative;overflow:hidden;display:grid;place-items:center;height:136px;margin-bottom:8px;border-radius:var(--r-m);pointer-events:none;
+     background:radial-gradient(ellipse at 50% 40%,#25704e,#1a5038 62%,#123a28);box-shadow:inset 0 0 30px rgba(0,0,0,.4)}
+.vis::before,.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--grain);opacity:.22;mix-blend-mode:soft-light;border-radius:inherit}
+.vis svg{position:relative;height:118px;width:auto;max-width:100%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.gc h3{padding:0 8px;font-size:22px}
+.gc p{margin:0;padding:0 8px;font-size:15px;line-height:1.5;color:var(--muted)}
+.gc h3,.gc p,.gc .foot>div{pointer-events:none} /* клики проходят к растянутой кнопке */
+.gc .foot{margin-top:auto;padding:8px 8px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gc .foot small{display:block;font-size:13px;color:var(--muted)}
+.gc .foot b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gc .go{flex:none}
+.gc .go::after{content:"";position:absolute;inset:0;border-radius:var(--r-l)} /* вся карточка = одна кнопка */
+.gc.on .go{border-color:var(--brass);color:var(--brass)}
+
+/* ===== раскладка игры + история ===== */
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1280px){.layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
+.panel{padding:clamp(16px,2.4vw,32px);border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line)}
 .panel[hidden]{display:none}
-.panel h2{font:700 clamp(22px,2.6vw,28px)/1.1 Onest,sans-serif}
-.sub{color:var(--mut);margin:6px 0 18px;font-size:15px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.lbl{font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
-.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0f1012;border:1px solid var(--line);flex-wrap:wrap}
-.seg button{min-height:44px;min-width:60px;padding:0 12px;border-radius:10px;font-weight:700;color:var(--mut);transition:background .2s,color .2s}
+.panel h2{font-size:clamp(26px,2.6vw,32px)}
+.sub{color:var(--muted);margin:8px 0 0;max-width:62ch}
+.phead{margin-bottom:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.lbl{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:var(--r-m);background:var(--field);border:1px solid var(--line)}
+.seg button{min-height:44px;min-width:64px;padding:0 14px;border-radius:var(--r-s);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;transition:background .2s,color .2s,box-shadow .2s}
 .seg button:hover:not(:disabled){color:var(--ink)}
-.seg button[aria-pressed=true]{background:#fff;color:#000}
-.play{min-height:54px;padding:0 28px;border-radius:14px;flex:1 1 180px;background:#fff;color:#000;font:700 17px Onest,sans-serif;transition:background .2s,transform .1s}
-.play:hover:not(:disabled){background:#e6e7ea}
-.play:active:not(:disabled){transform:translateY(2px)}
-.msg{min-height:26px;font-weight:700;text-align:center;margin-top:12px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brass)}
+.msg{min-height:26px;font-weight:600;text-align:center;margin:16px 0 0}
 
-/* слоты */
-.cab{position:relative;border-radius:18px;padding:clamp(10px,2vw,16px);background:linear-gradient(160deg,#2a3542,#14171b 60%);border:1px solid rgba(127,216,255,.22);box-shadow:0 0 40px rgba(127,216,255,.08)}
-.lights{display:flex;justify-content:space-between;padding:0 8px 10px}
-.lights i{width:8px;height:8px;border-radius:50%;background:#dff5ff;box-shadow:0 0 8px var(--ice);animation:blink 1s steps(1) infinite}
-.lights i:nth-child(even){animation-delay:.5s}
-@keyframes blink{50%{opacity:.2}}
-.reels{--cell:clamp(56px,11vw,100px);position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:12px;overflow:hidden;background:#0a0b0d;border:1px solid var(--line)}
-.reels::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 22%,transparent 78%,rgba(0,0,0,.6))}
-.reel{height:calc(var(--cell)*3);overflow:hidden;border-left:1px solid rgba(255,255,255,.06)}
-.reel:first-child{border-left:0}
+/* ===== сукно с бортом: главная деталь, общая для всех игр ===== */
+.stage{position:relative;margin:11px;padding:clamp(16px,2.6vw,32px);border-radius:26px;
+  background:radial-gradient(ellipse 90% 80% at 50% 35%,#26714f,#1b5239 60%,#123a28);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 10px #22170f,0 0 0 11px rgba(212,168,75,.45),0 28px 50px -18px rgba(0,0,0,.95),inset 0 0 80px rgba(0,0,0,.42)}
+.stage>*{position:relative}
+@media(max-width:600px){.stage{margin:7px;border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 6px #22170f,0 0 0 7px rgba(212,168,75,.45),0 20px 40px -18px rgba(0,0,0,.95),inset 0 0 60px rgba(0,0,0,.42)}}
+.stage .msg{color:#fff3d6;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.stage .lbl{color:rgba(243,238,226,.8)}
+
+/* ===== слоты ===== */
+.cab{position:relative;max-width:720px;margin:0 auto;padding:10px;border-radius:20px;background:linear-gradient(180deg,#191a1c,#0b0c0d);
+     box-shadow:0 0 0 2px #b8913f,0 0 0 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1),0 20px 40px -14px rgba(0,0,0,.9)}
+.lights{display:flex;justify-content:space-between;padding:2px 12px 10px}
+.lights i{width:8px;height:8px;border-radius:50%;background:#5c4a22;transition:background .15s}
+.cab.spinning .lights i{animation:chase .6s steps(1) infinite} /* огни бегут только пока крутятся барабаны */
+.cab.spinning .lights i:nth-child(3n+2){animation-delay:.2s}
+.cab.spinning .lights i:nth-child(3n){animation-delay:.4s}
+@keyframes chase{0%{background:#ffe2a0;box-shadow:0 0 8px #ffb53a}33%{background:#5c4a22;box-shadow:none}}
+.reels{--cell:clamp(62px,10vw,104px);position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#050606}
+.reels::after{content:"";position:absolute;inset:4px;pointer-events:none;z-index:1;border-radius:9px;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 24%,transparent 76%,rgba(0,0,0,.6))}
+.reel{height:calc(var(--cell)*3);overflow:hidden;border-radius:9px;background:linear-gradient(90deg,#d9d2c1,#f7f2e6 50%,#d9d2c1)} /* барабан цвета слоновой кости */
 .strip{will-change:transform}
-.sym{height:var(--cell);display:grid;place-items:center;font-size:calc(var(--cell)*.5);line-height:1;user-select:none}
-.sym span{display:block}
-.land .sym span{animation:land .35s ease-out}
-@keyframes land{0%{transform:translateY(-16%)}60%{transform:translateY(5%)}100%{transform:none}}
-.sym.hit{background:radial-gradient(circle,rgba(127,216,255,.3),transparent 70%)}
-.sym.hit span{animation:hit .6s ease-in-out infinite alternate}
-@keyframes hit{to{transform:scale(1.16)}}
-.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.lines polyline{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
-#slotMsg{color:var(--ice)}
-.ctrl{margin-top:18px}
-.pay{margin-top:24px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.pay{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-.pay h3{font:700 17px Onest,sans-serif;margin-bottom:8px}
-.pay p{margin:8px 0 0;color:var(--mut);font-size:14px}
+.sym{height:var(--cell);display:grid;place-items:center;user-select:none}
+.sym svg{width:min(70%,calc(var(--cell)*.7));height:70%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.land .sym svg{animation:land .38s var(--ease)}
+@keyframes land{0%{transform:translateY(-14%)}60%{transform:translateY(5%)}100%{transform:none}}
+.sym.hit{background:radial-gradient(circle,rgba(212,168,75,.55),transparent 70%)}
+.sym.hit svg{animation:hit .6s ease-in-out infinite alternate}
+@keyframes hit{to{transform:scale(1.12)}}
+.lines{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none;z-index:2}
+.lines polyline{fill:none;stroke:#b8862a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
+.ctrl{margin-top:24px}
+.pay{margin-top:32px;padding-top:28px;border-top:1px solid var(--line);display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.pay{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.pay h3{font-size:20px;margin-bottom:12px}
+.pay p{margin:12px 0 0;color:var(--muted);font-size:14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}
-th{color:var(--mut);font-size:13px;font-weight:600}
-th:first-child,td:first-child{text-align:left}
-td:first-child{font-size:22px;line-height:1}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13px;font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tbody tr:last-child td{border-bottom:0}
+td:not(:first-child){font-weight:600}
+.pt{display:flex;align-items:center;gap:12px}
+.pt svg{width:28px;height:28px;flex:none}
 .plines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .plines figure{margin:0;text-align:center}
-.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px;border-radius:8px;background:#0f1012;border:1px solid var(--line)}
-.pl i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.08)}
-.pl i.on{background:var(--ice)}
-.plines figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:8px;background:var(--field);border:1px solid var(--line)}
+.pl i{aspect-ratio:1;border-radius:2px;background:rgba(243,238,226,.08)}
+.pl i.on{background:var(--brass)}
+.plines figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+@media(max-width:600px){
+  .ctrl>div{flex:1 1 100%}
+  .seg{flex-wrap:nowrap}
+  .seg button{flex:1 1 auto;min-width:0;padding:0 8px}
+  th,td{padding:8px 4px;font-size:14px}
+  .pt{gap:8px}.pt svg{width:22px;height:22px}
+}
 
-/* рулетка */
-.rl{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:center}
-@media(min-width:780px){.rl{grid-template-columns:minmax(0,290px) minmax(0,1fr)}}
-.wbox{position:relative;width:min(100%,290px);aspect-ratio:1;margin:10px auto 0;border-radius:50%;box-shadow:0 0 0 6px #23262c,0 0 0 7px rgba(255,255,255,.18),0 24px 50px rgba(0,0,0,.6),0 0 50px rgba(95,186,255,.18)}
+/* ===== рулетка ===== */
+.rl{display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:820px){.rl{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
+.wbox{position:relative;width:min(100%,300px);aspect-ratio:1;margin:12px auto 0;border-radius:50%;box-shadow:0 0 0 4px #22170f,0 0 0 5px rgba(212,168,75,.5),0 26px 40px rgba(0,0,0,.6)}
 .wheel,.bring{position:absolute;inset:0;border-radius:50%}
 .wheel{transition:transform 5s cubic-bezier(.12,.6,.1,1)}
 .wheel svg{display:block;width:100%;height:100%}
-.wheel text{font:700 9px Onest,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.wheel text{font:600 9px Onest,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
 .bring{pointer-events:none;transition:transform 5s cubic-bezier(.2,.5,.12,1)}
-.ball{position:absolute;left:50%;top:20.5%;width:6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#d6dcea 55%,#7f889e);box-shadow:0 2px 4px rgba(0,0,0,.7)}
-.ptr{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid #fff;z-index:2}
-.hub{position:absolute;inset:34%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#30353e,#121418);border:2px solid rgba(255,255,255,.5);font:800 clamp(22px,5vw,32px)/1 Onest,sans-serif;transition:background .4s;z-index:1}
-.hub.red{background:radial-gradient(circle at 40% 35%,#ff6b7e,#a3172f)}
-.hub.black{background:radial-gradient(circle at 40% 35%,#3a3f4a,#111317)}
-.hub.green{background:radial-gradient(circle at 40% 35%,#3ee8a5,#087a51)}
-.rinfo{display:grid;gap:14px}
-.last{display:flex;flex-wrap:wrap;gap:5px;min-height:32px}
-.ln{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;font:700 13px Onest,sans-serif}
-.ln.red{background:#d42a44}.ln.black{background:#2a2d34}.ln.green{background:#109e6a}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chipb{width:50px;height:50px;border-radius:50%;font:800 13px Onest,sans-serif;color:#fff;border:3px dashed rgba(255,255,255,.75);box-shadow:inset 0 0 0 5px rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.4);transition:transform .15s}
-.chipb[aria-pressed=true]{transform:translateY(-4px);outline:3px solid #fff;outline-offset:2px}
-.c10{background:#3b6fd8}.c50{background:#d33a4f}.c100{background:#11a873}.c500{background:#e0762a}.c1000{background:#c59322;color:#1f1400}
-.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;border-radius:12px;background:#0f1012;border:1px solid var(--line)}
-.tot b{font:800 20px Onest,sans-serif;font-variant-numeric:tabular-nums}
-#rlMsg{color:var(--ice)}
-.board{margin-top:22px;display:grid;gap:4px;grid-template-columns:minmax(36px,.9fr) repeat(12,minmax(0,1fr));grid-auto-rows:48px}
-.cell{position:relative;display:grid;place-items:center;border-radius:8px;font:700 15px Onest,sans-serif;color:#fff;border:1px solid rgba(255,255,255,.08);background:var(--panel2);grid-column:var(--dc);grid-row:var(--dr);transition:transform .1s,box-shadow .2s}
-.cell:hover:not(:disabled){box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
-.cell:active:not(:disabled){transform:scale(.96)}
-.cell.r{background:#c8243d}
-.cell.b{background:#26292f}
-.cell.z{background:#0f9a66}
+.ball{position:absolute;left:50%;top:20.5%;width:6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#e6e2d6 55%,#8a8576);box-shadow:0 2px 4px rgba(0,0,0,.7)}
+.ptr{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid var(--brass);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.hub{position:absolute;inset:35%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#3a2a14,#130d06);border:2px solid #c9a050;box-shadow:0 6px 14px rgba(0,0,0,.6);font:400 clamp(24px,5vw,34px)/1 var(--serif);color:#fff;transition:background .4s;z-index:1}
+.hub.red{background:radial-gradient(circle at 40% 35%,#e0505a,#8f1d24)}
+.hub.black{background:radial-gradient(circle at 40% 35%,#3a3d40,#0f1112)}
+.hub.green{background:radial-gradient(circle at 40% 35%,#3bb57a,#11593a)}
+.rinfo{display:grid;gap:20px}
+.last{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+.last .mut{color:rgba(243,238,226,.75)}
+.ln{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font:600 13px var(--sans);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ln:first-child{box-shadow:inset 0 0 0 2px var(--ink)}
+.ln.red{background:var(--red)}.ln.black{background:var(--black)}.ln.green{background:var(--green)}
+/* фишки: полосатый край и пунктирное кольцо, как у настоящих */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chipb{--c:#2f6fb5;position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;font:700 13px/1 var(--sans);
+  background:radial-gradient(circle,var(--c) 0 55%,transparent 56%),repeating-conic-gradient(#efe8d6 0 11deg,var(--c) 11deg 45deg);
+  box-shadow:inset 0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .2s var(--ease),box-shadow .2s}
+.chipb::before{content:"";position:absolute;inset:21%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.55)}
+.chipb:hover:not(:disabled){transform:translateY(-2px)}
+.chipb[aria-pressed=true]{transform:translateY(-5px);box-shadow:inset 0 0 0 3px var(--c),0 0 0 3px #1b5239,0 0 0 5px var(--brass),0 10px 16px rgba(0,0,0,.55)}
+.c10{--c:#2f6fb5}.c50{--c:#c8323a}.c100{--c:#1f7a4d}.c500{--c:#202325}.c1000{--c:#b8913f}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r-m);background:rgba(0,0,0,.22);border:1px solid rgba(243,238,226,.12)}
+.tot span{color:rgba(243,238,226,.85)}
+.tot b{font:700 20px var(--sans);font-variant-numeric:tabular-nums}
+.stage .btn{background:rgba(0,0,0,.22);border-color:rgba(243,238,226,.22)}
+.stage .btn:hover:not(:disabled){background:rgba(0,0,0,.32)}
+.board{margin-top:32px;display:grid;gap:4px;grid-template-columns:minmax(38px,.9fr) repeat(12,minmax(0,1fr));grid-auto-rows:50px}
+.cell{position:relative;display:grid;place-items:center;border-radius:6px;font:600 15px var(--sans);color:#fff;border:1px solid rgba(243,238,226,.45);background:transparent;grid-column:var(--dc);grid-row:var(--dr);transition:transform .1s,box-shadow .2s,background .2s}
+.cell:hover:not(:disabled){box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.cell:active:not(:disabled){transform:scale(.95)}
+.cell.r{background:var(--red)}
+.cell.b{background:var(--black)}
+.cell.z{background:var(--green)}
 .cell.o{font-size:14px}
-.cell.win{box-shadow:0 0 0 3px #fff,0 0 18px rgba(255,255,255,.6);z-index:1}
-.cell .chip{position:absolute;top:-7px;right:-7px;z-index:2;min-width:28px;height:28px;padding:0 5px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#ffe08a,#d39a26);color:#241600;font:800 13px/1 Onest,sans-serif;border:2px dashed rgba(255,255,255,.85);box-shadow:0 3px 8px rgba(0,0,0,.5);pointer-events:none}
+.cell.o:not(.r):not(.b):hover:not(:disabled){background:rgba(255,255,255,.06)}
+.cell:disabled{opacity:1;cursor:default}
+.cell.win{box-shadow:0 0 0 3px var(--brass),0 0 18px rgba(212,168,75,.6);z-index:1}
+.cell .chip{position:absolute;top:-8px;right:-8px;z-index:2;display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:15px;color:var(--on-brass);font:700 12px/1 var(--sans);
+  background:radial-gradient(circle,var(--brass) 0 52%,transparent 53%),repeating-conic-gradient(#efe8d6 0 14deg,var(--brass) 14deg 45deg);box-shadow:inset 0 0 0 2px var(--brass),0 3px 8px rgba(0,0,0,.55);pointer-events:none}
+.rules{margin:20px 0 0;color:var(--muted);font-size:14px}
 @media(max-width:600px){
- .board{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:42px}
- .cell{grid-column:var(--mc);grid-row:var(--mr)}
+  .board{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px}
+  .cell{grid-column:var(--mc);grid-row:var(--mr)}
 }
 
-/* кости */
-.dshow{text-align:center;padding:18px 8px 4px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(114,64,224,.22),transparent 70%)}
-.dnum{display:block;font:800 clamp(52px,10vw,92px)/1 Onest,sans-serif;font-variant-numeric:tabular-nums;transition:color .3s}
-.dnum.w{color:var(--win);text-shadow:0 0 30px rgba(47,224,143,.5)}
-.dnum.l{color:var(--red)}
-.scale{position:relative;height:18px;border-radius:9px;margin:40px 10px 0}
-.mark{position:absolute;top:50%;left:50%;width:6px;height:42px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff;transform:translate(-50%,-50%)}
-.mark b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:8px;background:#fff;color:#000;font:800 13px Onest,sans-serif;white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin:8px 10px 0}
+/* ===== кости ===== */
+.dshow{text-align:center;padding-top:8px}
+.dnum{display:block;font:600 clamp(60px,10vw,104px)/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);transition:color .3s}
+.dnum.w{color:#8ff0bc}
+.dnum.l{color:#ffb3a8}
+.scale{position:relative;height:12px;border-radius:6px;margin:48px 12px 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.mark{position:absolute;top:50%;left:50%;width:4px;height:36px;border-radius:2px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+.mark b{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:6px;background:var(--ink);color:#111;font:600 13px var(--sans);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ticks{display:flex;justify-content:space-between;color:rgba(243,238,226,.8);font-size:13px;margin:10px 12px 0;font-variant-numeric:tabular-nums}
 .dgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:24px}
-@media(min-width:760px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.box{padding:16px;border-radius:14px;background:#0f1012;border:1px solid var(--line);display:grid;gap:12px;align-content:start}
-.box label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
-.box label b{font:800 22px Onest,sans-serif}
-input[type=range]{width:100%;height:44px;accent-color:#fff;margin:0}
-input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:700 16px Onest,sans-serif}
+@media(min-width:800px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.box{padding:20px;border-radius:var(--r-m);background:var(--field);border:1px solid var(--line);display:grid;gap:16px;align-content:start}
+.box label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.box label b{font:700 22px var(--sans);font-variant-numeric:tabular-nums}
+input[type=range]{--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--brass) 0 var(--p),#2c3934 var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:2px solid var(--brass);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2c3934}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--brass)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:2px solid var(--brass)}
+input[type=range]:disabled{opacity:.5;cursor:not-allowed}
+input[type=number]{width:100%;min-height:52px;padding:0 16px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:700 18px var(--sans);font-variant-numeric:tabular-nums}
+input[type=number]:focus-visible{border-color:var(--brass);outline-offset:1px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stats div{padding:10px;border-radius:10px;background:var(--panel2)}
-.stats small{display:block;color:var(--mut);font-size:13px}
-.stats b{font:800 clamp(15px,2vw,18px) Onest,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stats div{padding:12px;border-radius:var(--r-s);background:var(--raised)}
+.stats small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
+.stats b{font:700 17px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick .btn{padding:0 8px}
 
-/* история */
-.side{padding:18px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
-.side h3{font:700 18px Onest,sans-serif}
-.net{margin:4px 0 14px;color:var(--mut);font-size:14px}
+/* ===== история ===== */
+.side{padding:24px 20px 20px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line)}
+@media(min-width:1280px){.side{position:sticky;top:24px}}
+.side h3{font-size:22px}
+.net{margin:6px 0 16px;color:var(--muted);font-size:15px}
 .net b{font-variant-numeric:tabular-nums}
-.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:12px;background:var(--panel2)}
-.hist li.empty{display:block;color:var(--mut);font-size:14px}
-.hist .g{font-weight:700}
-.hist .g small{color:var(--mut);font-weight:500;font-size:13px;margin-left:6px}
-.hist .d{color:var(--mut);font-size:13px;grid-column:1}
-.hist .p{grid-column:2;grid-row:1/3;align-self:center;font-weight:800;font-variant-numeric:tabular-nums}
-.plus{color:var(--win)}.minus{color:var(--red)}
-.disc{margin:22px 0 0;color:var(--mut);font-size:13px;text-align:center}
+.hist{list-style:none;margin:0;padding:0;display:grid}
+.hist li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hist li.empty{display:block;color:var(--muted);font-size:15px}
+.hist .tile{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-s);background:var(--raised);color:var(--brass)}
+.hist .tile svg{width:18px;height:18px}
+.hist .g{grid-column:2;font-weight:600;line-height:1.3}
+.hist .g small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+.hist .d{grid-column:2;color:var(--muted);font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .p{grid-column:3;grid-row:1/3;font-weight:700;font-variant-numeric:tabular-nums}
+.plus{color:var(--win)}.minus{color:var(--loss)}
+.disc{margin:32px 0 0;color:var(--muted);font-size:13px;text-align:center}
 
-/* уведомления и Big Win */
-.toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(92vw,400px);pointer-events:none}
-.toast{padding:12px 16px;border-radius:12px;background:#24272c;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.6);font-weight:700;animation:tin .25s ease-out}
-.toast.win{color:var(--win)}
-.toast.err{color:#ffb3bd}
+/* ===== таб-бар (телефон и планшет) ===== */
+.tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border-radius:var(--r-l);
+        background:rgba(19,28,24,.86);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line2);box-shadow:0 16px 36px rgba(0,0,0,.55)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;border-radius:var(--r-m);color:var(--muted);font:500 12px/1.1 var(--sans);transition:color .2s,background .2s}
+.tabbar svg{width:22px;height:22px}
+.tabbar button.on{color:var(--ink);background:var(--raised)}
+.tabbar button.on svg{color:var(--brass)}
+@media(min-width:1000px){.tabbar{display:none}}
+@media (prefers-reduced-transparency:reduce){.tabbar{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ===== уведомления и крупный выигрыш ===== */
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(92vw,400px);pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r-m);background:var(--raised);border:1px solid var(--line2);box-shadow:0 16px 32px rgba(0,0,0,.55);font-weight:600;animation:tin .3s var(--ease)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
+.toast.win::before{background:var(--win)}
+.toast.err::before{background:var(--loss)}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
-.bw{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.78);overflow:hidden}
+.bw{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 45%,rgba(40,30,10,.7),rgba(4,6,5,.92) 65%);overflow:hidden}
 .bw[hidden]{display:none}
-.bwc{position:relative;z-index:1;text-align:center;padding:30px clamp(20px,5vw,48px);border-radius:20px;background:linear-gradient(135deg,#0e1838 0%,#1c2d69 55%,#e3a63a 100%);border:2px solid rgba(255,255,255,.35);box-shadow:0 0 70px rgba(227,166,58,.35);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-.bwc p{margin:0;font:800 clamp(34px,8vw,56px)/1 Onest,sans-serif;text-transform:uppercase}
-.bwc output{display:block;margin:14px 0 4px;font:800 clamp(28px,7vw,44px)/1.1 Onest,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-.bwc small{display:block;color:rgba(255,255,255,.8);margin-bottom:18px}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.coinf{position:absolute;top:-40px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c453 45%,#a8740f);border:2px solid #ffe08a;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(112vh) rotate(600deg)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.snow{display:none}}
+.bwc{position:relative;z-index:1;text-align:center;padding:40px clamp(24px,6vw,64px) 32px;border-radius:24px;background:var(--surface);border:1px solid rgba(212,168,75,.55);box-shadow:0 0 0 6px rgba(212,168,75,.08),0 40px 80px rgba(0,0,0,.7);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.bwc p{margin:0;font:400 clamp(34px,7vw,56px)/1.05 var(--serif);color:var(--brass)}
+.bwc output{display:block;margin:16px 0 8px;font:700 clamp(30px,7vw,46px)/1.1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.bwc small{display:block;color:var(--muted);margin-bottom:24px;font-size:15px}
+.bwc .play{flex:none;min-width:200px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.coinf{position:absolute;top:-50px;width:32px;height:32px;animation:fall linear forwards}
+.coinf svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="snow" id="snow" aria-hidden="true"></div>
+<!-- спрайт: символы слотов, фишка и иконки меню. Описаны один раз, дальше <use href="#..."> -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gCherry" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9aa1"/><stop offset=".5" stop-color="#d8182c"/><stop offset="1" stop-color="#6e0012"/></radialGradient>
+    <radialGradient id="gLemon" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff9c2"/><stop offset=".5" stop-color="#ffd20a"/><stop offset="1" stop-color="#b98700"/></radialGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#f2bf3c"/><stop offset="1" stop-color="#b9740a"/></linearGradient>
+    <radialGradient id="gGreen" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#b6ffaf"/><stop offset=".5" stop-color="#2fb455"/><stop offset="1" stop-color="#0f5e29"/></radialGradient>
+    <linearGradient id="gSeven" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".45" stop-color="#d9252f"/><stop offset="1" stop-color="#7d0b12"/></linearGradient>
+    <linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8f8ff"/><stop offset=".45" stop-color="#3fb8f0"/><stop offset="1" stop-color="#1b4fb1"/></linearGradient>
+    <radialGradient id="gBall" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e6e2d6"/><stop offset="1" stop-color="#8a8576"/></radialGradient>
+  </defs>
+  <symbol id="s-cherry" viewBox="0 0 64 64">
+    <path d="M22 36C25 24 34 13 46 8M42 38C41 26 43 16 46 8" fill="none" stroke="#2f8a35" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M46 8c6-3 14 0 15 7-7 3-13 0-15-7z" fill="#4fbf45"/>
+    <circle cx="21" cy="44" r="13" fill="url(#gCherry)"/><circle cx="43" cy="47" r="12" fill="url(#gCherry)"/>
+    <ellipse cx="16.5" cy="39" rx="4" ry="2.8" fill="#fff" opacity=".75"/><ellipse cx="38.5" cy="42.5" rx="3.5" ry="2.5" fill="#fff" opacity=".75"/>
+  </symbol>
+  <symbol id="s-lemon" viewBox="0 0 64 64">
+    <path d="M5 32q5-1 7-6c4-10 13-14 21-14 10 0 18 6 20 15q1 4 6 6-5 2-6 6c-3 10-11 14-20 14-10 0-18-5-21-13q-2-5-7-8z" fill="url(#gLemon)" stroke="#a87a00" stroke-width="1.2"/>
+    <ellipse cx="25" cy="24" rx="9" ry="3.6" fill="#fff" opacity=".6" transform="rotate(-18 25 24)"/>
+    <path d="M40 13c3-5 9-6 12-4-2 4-7 6-12 4z" fill="#3fae3a"/>
+  </symbol>
+  <symbol id="s-bell" viewBox="0 0 64 64">
+    <circle cx="32" cy="8" r="4" fill="#b9780a"/>
+    <path d="M32 9c-10 0-16 8-16 20v9c0 4-4 6-6 8h44c-2-2-6-4-6-8v-9c0-12-6-20-16-20z" fill="url(#gGold)" stroke="#9a6200" stroke-width="1.2"/>
+    <rect x="8" y="45" width="48" height="6" rx="3" fill="#c4840c"/>
+    <circle cx="32" cy="55" r="5" fill="#b9780a"/>
+    <path d="M24 17c-3 4-4 10-4 15" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/>
+  </symbol>
+  <symbol id="s-clover" viewBox="0 0 64 64">
+    <path d="M33 33c3 10 8 18 15 26" stroke="#1f7a32" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <g fill="url(#gGreen)" stroke="#16632a" stroke-width=".8">
+      <path id="leaf" d="M32 30.7c-13-8-13-20-6.8-20 3.3 0 5.7 2.8 6.8 4.9 1.1-2.1 3.5-4.9 6.8-4.9 6.2 0 6.2 12-6.8 20z"/>
+      <use href="#leaf" transform="rotate(90 32 32)"/><use href="#leaf" transform="rotate(180 32 32)"/><use href="#leaf" transform="rotate(270 32 32)"/>
+    </g>
+    <circle cx="27" cy="15" r="2.6" fill="#fff" opacity=".6"/>
+  </symbol>
+  <symbol id="s-seven" viewBox="0 0 64 64">
+    <path d="M11 9h42v11L35 57H19l18-35H11z" fill="url(#gSeven)" stroke="#3d0008" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M14 12.5h35" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+  </symbol>
+  <symbol id="s-diamond" viewBox="0 0 64 64">
+    <path d="M10 24 21 11h22l11 13-22 32z" fill="url(#gGem)" stroke="#123a8e" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M21 11h22l-5 13H26z" fill="#fff" opacity=".35"/>
+    <path d="M10 24h44M21 11l5 13 6-13 6 13 5-13M26 24l6 32 6-32" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" opacity=".6"/>
+  </symbol>
+  <symbol id="chip" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="30" fill="currentColor"/>
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#efe8d6" stroke-width="8" stroke-dasharray="9.2 11.2"/>
+    <circle cx="32" cy="32" r="18" fill="currentColor" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+    <circle cx="32" cy="32" r="14" fill="none" stroke="#efe8d6" stroke-width="1.5" stroke-dasharray="3 3" opacity=".75"/>
+  </symbol>
+  <symbol id="i-slots" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-roul" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
 
 <div class="app">
   <!-- БОКОВОЕ МЕНЮ (ПК) -->
   <aside class="sb" aria-label="Меню">
-    <div class="logo">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="18" fill="none" stroke="#0d0d0e" stroke-width="3" stroke-dasharray="5 4.4" opacity=".5"/><circle cx="20" cy="20" r="10" fill="#0d0d0e"/><path d="M20 13.5l1.8 4 4.4.4-3.3 3 1 4.3-3.9-2.3-3.9 2.3 1-4.3-3.3-3 4.4-.4z" fill="#7fd8ff"/></svg>
-      НеонФишка
-    </div>
-    <div class="promo">
-      <b>Big Win</b>
-      <small>Выигрыш от ×10 ставки</small>
-      <svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="62" rx="26" ry="8" fill="#a8740f"/><rect x="14" y="48" width="52" height="14" fill="#d9a12a"/><ellipse cx="40" cy="48" rx="26" ry="8" fill="#ffd46b"/><ellipse cx="40" cy="40" rx="26" ry="8" fill="#a8740f"/><rect x="14" y="26" width="52" height="14" fill="#e8b23a"/><ellipse cx="40" cy="26" rx="26" ry="8" fill="#ffe08a"/></svg>
-    </div>
-    <button class="nav" type="button" data-tab="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></svg>Слоты</button>
-    <button class="nav" type="button" data-tab="roulette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Рулетка</button>
-    <button class="nav" type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>Кости</button>
+    <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#chip"/></svg>НеонФишка</div>
+    <div class="sbh">Игры</div>
+    <button class="nav" type="button" data-tab="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-slots"/></svg>Слоты</button>
+    <button class="nav" type="button" data-tab="roulette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-roul"/></svg>Рулетка</button>
+    <button class="nav" type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-dice"/></svg>Кости</button>
     <hr>
-    <button class="nav" type="button" id="toHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История<span class="badge" id="histCount">0</span></button>
-    <div class="sbfoot">Только игровые фишки. Их нельзя купить, вывести или обменять на деньги.</div>
+    <button class="nav" type="button" id="toHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-hist"/></svg>История<span class="badge" id="histCount">0</span></button>
+    <div class="sbfoot">
+      <b>Только фишки</b>
+      Их нельзя купить, вывести или обменять на деньги.
+    </div>
   </aside>
 
   <main>
     <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
     <div class="topbar">
-      <div class="logo">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="10" fill="#0d0d0e"/><path d="M20 13.5l1.8 4 4.4.4-3.3 3 1 4.3-3.9-2.3-3.9 2.3 1-4.3-3.3-3 4.4-.4z" fill="#7fd8ff"/></svg>
-        НеонФишка
-      </div>
+      <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#chip"/></svg><span class="wm">НеонФишка</span></div>
       <h1>Игровой зал</h1>
       <div class="bal" id="balBox" aria-live="polite">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f7c34c"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a8740f" stroke-width="2"/></svg>
-        <output id="bal">10 000</output>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#chip"/></svg>
+        <div><small>Баланс</small><output id="bal">10 000</output></div>
       </div>
-      <button class="btn gold" id="refill" type="button" title="Добавить 5 000 бесплатных фишек">+5 000</button>
+      <button class="btn tall" id="refill" type="button" title="Добавить 5 000 бесплатных фишек">+5 000</button>
       <button class="btn icon" id="snd" type="button" aria-pressed="true" aria-label="Звук"></button>
     </div>
 
-    <!-- КАРТОЧКИ ИГР -->
-    <h2 class="sec">Игры</h2>
+    <!-- КАРТОЧКИ СТОЛОВ -->
+    <h2 class="sec">Столы</h2>
     <div class="cards" id="cards">
-      <article class="gc g-slots" data-card="slots">
-        <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
-          <defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8fb3c8"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1520"/><stop offset="1" stop-color="#1d3346"/></linearGradient></defs>
-          <ellipse cx="78" cy="146" rx="52" ry="8" fill="rgba(0,0,0,.25)"/>
-          <rect x="26" y="36" width="104" height="106" rx="16" fill="url(#a1)"/>
-          <rect x="26" y="36" width="104" height="22" rx="11" fill="#e8f6ff"/>
-          <rect x="36" y="66" width="84" height="40" rx="8" fill="url(#a2)"/>
-          <g font-family="Onest,Arial" font-weight="800" font-size="26" fill="#ff4d64" text-anchor="middle"><text x="50" y="96">7</text><text x="78" y="96">7</text><text x="106" y="96">7</text></g>
-          <path d="M63 70v32M92 70v32" stroke="#36506a" stroke-width="2"/>
-          <rect x="44" y="114" width="68" height="14" rx="7" fill="#5d8aa6"/>
-          <path d="M130 62h10v40h-10" fill="none" stroke="#cfe4f0" stroke-width="6" stroke-linecap="round"/>
-          <path d="M140 62V30" stroke="#cfe4f0" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="24" r="10" fill="#ff4d64"/><circle cx="137" cy="21" r="3" fill="#ffb3bd"/>
-        </svg>
-        <h3>Слоты Frost Seven</h3>
-        <p>5 барабанов, 5 линий, до ×5000 за линию</p>
-        <div class="foot"><div><small>Ставка</small><div class="tm"><span>100</span><span>500</span><span>1K</span><span>5K</span></div></div><button class="go" type="button" data-tab="slots" aria-label="Играть в слоты">Играть</button></div>
+      <article class="gc" data-card="slots">
+        <div class="vis">
+          <svg viewBox="0 0 180 150" aria-hidden="true">
+            <use href="#s-cherry" x="12" y="30" width="54" height="54"/>
+            <use href="#s-diamond" x="116" y="34" width="52" height="52"/>
+            <use href="#s-seven" x="48" y="12" width="84" height="84"/>
+            <use href="#chip" x="66" y="104" width="48" height="40" style="color:#c8323a"/>
+          </svg>
+        </div>
+        <h3>Слоты</h3>
+        <p>Пять барабанов и пять линий. До ×5000 за линию.</p>
+        <div class="foot"><div><small>Ставка</small><b>100 – 5 000</b></div><button class="btn go" type="button" data-tab="slots" aria-label="Играть в слоты">Играть</button></div>
       </article>
-      <article class="gc g-roul" data-card="roulette">
-        <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
-          <ellipse cx="80" cy="148" rx="56" ry="8" fill="rgba(0,0,0,.25)"/>
-          <circle cx="80" cy="78" r="64" fill="#0c1f3b" stroke="#dbeeff" stroke-width="5"/>
-          <g id="wedges"></g>
-          <circle cx="80" cy="78" r="34" fill="#173e72" stroke="#9fd2ff" stroke-width="2"/>
-          <circle cx="80" cy="78" r="14" fill="#dbeeff"/>
-          <path d="M80 50v56M52 78h56" stroke="#dbeeff" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="80" cy="78" r="6" fill="#5fbaff"/>
-          <circle cx="104" cy="26" r="7" fill="#fff"/>
-        </svg>
-        <h3>Рулетка Европа</h3>
-        <p>Одно зеро, ставки на числа, цвет и дюжины</p>
-        <div class="foot"><div><small>Выплата</small><div class="tm"><span>×2</span><span>×3</span><span>×36</span></div></div><button class="go" type="button" data-tab="roulette" aria-label="Играть в рулетку">Играть</button></div>
+      <article class="gc" data-card="roulette">
+        <div class="vis">
+          <svg viewBox="0 0 180 150" aria-hidden="true">
+            <ellipse cx="90" cy="96" rx="80" ry="34" fill="#22170f"/>
+            <ellipse cx="90" cy="88" rx="80" ry="34" fill="#c9a050"/>
+            <ellipse cx="90" cy="86" rx="74" ry="31" fill="#2a1d10"/>
+            <g transform="translate(90 86) scale(1 .42)"><g id="wedges"></g><circle r="44" fill="#1b5239" stroke="#c9a050" stroke-width="3"/><circle r="14" fill="#c9a050"/></g>
+            <path d="M90 74v-10" stroke="#c9a050" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="62" r="5" fill="#e6c77e"/>
+            <circle cx="140" cy="28" r="9" fill="url(#gBall)"/>
+          </svg>
+        </div>
+        <h3>Рулетка</h3>
+        <p>Европейская, с одним зеро. Числа, цвет и дюжины.</p>
+        <div class="foot"><div><small>Выплата</small><b>до ×36</b></div><button class="btn go" type="button" data-tab="roulette" aria-label="Играть в рулетку">Играть</button></div>
       </article>
-      <article class="gc g-dice" data-card="dice">
-        <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
-          <ellipse cx="80" cy="146" rx="54" ry="8" fill="rgba(0,0,0,.25)"/>
-          <g transform="rotate(-14 62 92)"><rect x="22" y="52" width="80" height="80" rx="18" fill="#f2f0ff"/><rect x="22" y="52" width="80" height="12" rx="6" fill="#ffffff"/><g fill="#5b2bc4"><circle cx="42" cy="72" r="7"/><circle cx="62" cy="92" r="7"/><circle cx="82" cy="112" r="7"/></g></g>
-          <g transform="rotate(16 112 62)"><rect x="80" y="24" width="64" height="64" rx="15" fill="#3fd6c1"/><g fill="#0e3b3a"><circle cx="96" cy="40" r="6"/><circle cx="128" cy="40" r="6"/><circle cx="96" cy="72" r="6"/><circle cx="128" cy="72" r="6"/></g></g>
-        </svg>
-        <h3>Кости Aurora</h3>
-        <p>Выбери шанс от 5 до 95%, множитель считается сам</p>
-        <div class="foot"><div><small>Множитель</small><div class="tm"><span>×1.04</span><span>×19.8</span></div></div><button class="go" type="button" data-tab="dice" aria-label="Играть в кости">Играть</button></div>
+      <article class="gc" data-card="dice">
+        <div class="vis">
+          <svg viewBox="0 0 180 160" aria-hidden="true">
+            <polygon points="128,22 159.2,40 128,58 96.8,40" fill="#f4efe2"/>
+            <polygon points="96.8,40 128,58 128,94 96.8,76" fill="#d9d2c1"/>
+            <polygon points="128,58 159.2,40 159.2,76 128,94" fill="#b8b09c"/>
+            <g fill="#1c1c1c"><g transform="matrix(31.2 -18 31.2 18 96.8 40)"><circle cx=".5" cy=".5" r=".12"/></g>
+              <g transform="matrix(31.2 18 0 36 96.8 40)"><circle cx=".3" cy=".3" r=".1"/><circle cx=".7" cy=".7" r=".1"/></g>
+              <g transform="matrix(31.2 -18 0 36 128 58)"><circle cx=".25" cy=".25" r=".1"/><circle cx=".5" cy=".5" r=".1"/><circle cx=".75" cy=".75" r=".1"/></g></g>
+            <polygon points="70,40 113.3,65 70,90 26.7,65" fill="#c8323a"/>
+            <polygon points="26.7,65 70,90 70,140 26.7,115" fill="#a3242b"/>
+            <polygon points="70,90 113.3,65 113.3,115 70,140" fill="#7e161c"/>
+            <g fill="#f4efe2"><g transform="matrix(43.3 -25 43.3 25 26.7 65)"><circle cx=".5" cy=".5" r=".12"/></g>
+              <g transform="matrix(43.3 25 0 50 26.7 65)"><circle cx=".28" cy=".28" r=".09"/><circle cx=".72" cy=".28" r=".09"/><circle cx=".28" cy=".72" r=".09"/><circle cx=".72" cy=".72" r=".09"/></g>
+              <g transform="matrix(43.3 -25 0 50 70 90)"><circle cx=".25" cy=".25" r=".09"/><circle cx=".75" cy=".25" r=".09"/><circle cx=".5" cy=".5" r=".09"/><circle cx=".25" cy=".75" r=".09"/><circle cx=".75" cy=".75" r=".09"/></g></g>
+          </svg>
+        </div>
+        <h3>Кости</h3>
+        <p>Сам выбираешь шанс от 5 до 95%. Множитель считается от него.</p>
+        <div class="foot"><div><small>Множитель</small><b>×1.04 – ×19.8</b></div><button class="btn go" type="button" data-tab="dice" aria-label="Играть в кости">Играть</button></div>
       </article>
-      <article class="gc g-gift">
-        <svg class="art" viewBox="0 0 160 160" aria-hidden="true">
-          <ellipse cx="80" cy="146" rx="52" ry="8" fill="rgba(0,0,0,.25)"/>
-          <rect x="30" y="70" width="100" height="72" rx="8" fill="#eef3ff"/>
-          <rect x="24" y="54" width="112" height="24" rx="6" fill="#ffffff"/>
-          <rect x="72" y="54" width="16" height="88" fill="#1f4fd6"/>
-          <rect x="30" y="78" width="100" height="6" fill="rgba(0,0,0,.08)"/>
-          <path d="M80 54c-10-22-38-24-34-6 3 10 24 8 34 6zM80 54c10-22 38-24 34-6-3 10-24 8-34 6z" fill="#2a63ff"/>
-          <circle cx="80" cy="52" r="7" fill="#1f4fd6"/>
-          <path d="M120 22l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffd46b"/>
-        </svg>
-        <h3>+5 000 фишек</h3>
-        <p>Закончились фишки? Забирай бесплатно сколько угодно раз</p>
-        <div class="foot"><div><small>На балансе</small><div class="tm" id="balTm"><span>10 000</span></div></div><button class="go" type="button" id="refillCard" aria-label="Получить 5 000 бесплатных фишек">Получить</button></div>
+      <article class="gc">
+        <div class="vis">
+          <svg viewBox="0 0 180 160" aria-hidden="true">
+            <g id="stack"></g>
+            <use href="#chip" x="124" y="18" width="40" height="40" style="color:#202325"/>
+            <use href="#chip" x="20" y="30" width="34" height="34" style="color:#1f7a4d"/>
+          </svg>
+        </div>
+        <h3>Фишки</h3>
+        <p>Закончились? Возьми ещё 5 000, сколько угодно раз.</p>
+        <div class="foot"><div><small>На балансе</small><b id="balTm">10 000</b></div><button class="btn go" type="button" id="refillCard" aria-label="Получить 5 000 бесплатных фишек">Получить</button></div>
       </article>
     </div>
 
@@ -366,13 +500,17 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
       <div>
         <!-- СЛОТЫ -->
         <section class="panel" id="p-slots" aria-labelledby="h-slots">
-          <h2 id="h-slots">Слоты Frost Seven</h2>
-          <p class="sub">5 барабанов, 3 ряда, 5 линий. Совпадения считаются слева направо, от трёх символов.</p>
-          <div class="cab">
-            <div class="lights" id="lights" aria-hidden="true"></div>
-            <div class="reels" id="reels"></div>
+          <div class="phead">
+            <h2 id="h-slots">Слоты</h2>
+            <p class="sub">Пять барабанов, три ряда, пять линий. Совпадения считаются слева направо, от трёх символов.</p>
           </div>
-          <p class="msg" id="slotMsg" aria-live="polite">Выбери ставку и крути барабаны</p>
+          <div class="stage">
+            <div class="cab">
+              <div class="lights" id="lights" aria-hidden="true"></div>
+              <div class="reels" id="reels"></div>
+            </div>
+            <p class="msg" id="slotMsg" aria-live="polite">Выбери ставку и крути барабаны</p>
+          </div>
           <div class="row ctrl">
             <div>
               <div class="lbl">Ставка за спин</div>
@@ -392,61 +530,69 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
             <div>
               <h3>Линии</h3>
               <div class="plines" id="plines"></div>
-              <p>Выигрыши на разных линиях суммируются.</p>
+              <p>Выигрыши на разных линиях складываются.</p>
             </div>
           </div>
         </section>
 
         <!-- РУЛЕТКА -->
         <section class="panel" id="p-roulette" aria-labelledby="h-roul" hidden>
-          <h2 id="h-roul">Рулетка Европа</h2>
-          <p class="sub">Одно зеро, 37 чисел. Расставь фишки на стол и запусти колесо.</p>
-          <div class="rl">
-            <div class="wbox">
-              <div class="ptr" aria-hidden="true"></div>
-              <div class="wheel" id="wheel"></div>
-              <div class="bring" id="bring" aria-hidden="true"><i class="ball"></i></div>
-              <output class="hub" id="hub" aria-live="polite">?</output>
-            </div>
-            <div class="rinfo">
-              <div>
-                <div class="lbl">Последние числа</div>
-                <div class="last" id="last"></div>
-              </div>
-              <div>
-                <div class="lbl">Фишка</div>
-                <div class="chips" id="chips" role="group" aria-label="Номинал фишки"></div>
-              </div>
-              <div class="tot"><span>На столе</span><b id="rlTotal">0</b></div>
-              <div class="row">
-                <button class="btn" id="rlUndo" type="button">Отменить</button>
-                <button class="btn" id="rlClear" type="button">Очистить</button>
-                <button class="play" id="rlSpin" type="button">Крутить</button>
-              </div>
-              <p class="msg" id="rlMsg" aria-live="polite"></p>
-            </div>
+          <div class="phead">
+            <h2 id="h-roul">Рулетка</h2>
+            <p class="sub">Европейская, одно зеро, 37 чисел. Расставь фишки на сукно и запусти колесо.</p>
           </div>
-          <div class="board" id="board" aria-label="Стол для ставок"></div>
-          <p class="sub" style="margin:14px 0 0">Число: 35 к 1. Дюжина: 2 к 1. Цвет, чёт/нечет, 1–18/19–36: 1 к 1. На зеро внешние ставки проигрывают.</p>
+          <div class="stage">
+            <div class="rl">
+              <div class="wbox">
+                <div class="ptr" aria-hidden="true"></div>
+                <div class="wheel" id="wheel"></div>
+                <div class="bring" id="bring" aria-hidden="true"><i class="ball"></i></div>
+                <output class="hub" id="hub" aria-live="polite">?</output>
+              </div>
+              <div class="rinfo">
+                <div>
+                  <div class="lbl">Последние числа</div>
+                  <div class="last" id="last"></div>
+                </div>
+                <div>
+                  <div class="lbl">Фишка</div>
+                  <div class="chips" id="chips" role="group" aria-label="Номинал фишки"></div>
+                </div>
+                <div class="tot"><span>На столе</span><b id="rlTotal">0</b></div>
+                <div class="row">
+                  <button class="btn" id="rlUndo" type="button">Отменить</button>
+                  <button class="btn" id="rlClear" type="button">Очистить</button>
+                  <button class="play" id="rlSpin" type="button">Крутить</button>
+                </div>
+                <p class="msg" id="rlMsg" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="board" id="board" aria-label="Стол для ставок"></div>
+          </div>
+          <p class="rules">Число платит 35 к 1, дюжина 2 к 1. Цвет, чёт и нечет, 1–18 и 19–36 платят 1 к 1. На зеро внешние ставки проигрывают.</p>
         </section>
 
         <!-- КОСТИ -->
         <section class="panel" id="p-dice" aria-labelledby="h-dice" hidden>
-          <h2 id="h-dice">Кости Aurora</h2>
-          <p class="sub">Выпадает число от 0.00 до 100.00. Чем меньше шанс, тем выше множитель.</p>
-          <div class="dshow">
-            <output class="dnum" id="dNum" aria-live="polite">50.00</output>
-            <div class="scale" id="scale"><div class="mark" id="mark"><b id="markV">50.00</b></div></div>
-            <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-            <p class="msg" id="dMsg"></p>
+          <div class="phead">
+            <h2 id="h-dice">Кости</h2>
+            <p class="sub">Выпадает число от 0.00 до 100.00. Чем меньше шанс, тем выше множитель.</p>
+          </div>
+          <div class="stage">
+            <div class="dshow">
+              <output class="dnum" id="dNum" aria-live="polite">50.00</output>
+              <div class="scale" id="scale"><div class="mark" id="mark"><b id="markV">50.00</b></div></div>
+              <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+              <p class="msg" id="dMsg"></p>
+            </div>
           </div>
           <div class="dgrid">
             <div class="box">
               <label for="dChance">Шанс выигрыша <b id="dChanceV">50%</b></label>
               <input type="range" id="dChance" min="5" max="95" step="1" value="50">
               <div class="seg" id="dMode" role="group" aria-label="Условие">
-                <button type="button" data-m="under" aria-pressed="true">Меньше</button>
-                <button type="button" data-m="over" aria-pressed="false">Больше</button>
+                <button type="button" data-m="under" aria-pressed="true" style="flex:1">Меньше</button>
+                <button type="button" data-m="over" aria-pressed="false" style="flex:1">Больше</button>
               </div>
               <div class="stats">
                 <div><small>Множитель</small><b id="dMult">x1.98</b></div>
@@ -481,20 +627,20 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
 
 <!-- ТАБ-БАР (телефон и планшет) -->
 <nav class="tabbar" aria-label="Игры">
-  <button type="button" data-tab="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/></svg>Слоты</button>
-  <button type="button" data-tab="roulette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Рулетка</button>
-  <button type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>Кости</button>
-  <button type="button" id="toHist2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
+  <button type="button" data-tab="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-slots"/></svg>Слоты</button>
+  <button type="button" data-tab="roulette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-roul"/></svg>Рулетка</button>
+  <button type="button" data-tab="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-dice"/></svg>Кости</button>
+  <button type="button" id="toHist2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-hist"/></svg>История</button>
 </nav>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="bw" id="bigwin" hidden role="dialog" aria-modal="true" aria-labelledby="bwT">
   <div id="rain" aria-hidden="true"></div>
   <div class="bwc">
-    <p id="bwT">Big Win</p>
+    <p id="bwT">Крупный выигрыш</p>
     <output id="bwAmt">0</output>
     <small id="bwSub"></small>
-    <button class="btn white" id="bwOk" type="button">Забрать</button>
+    <button class="play" id="bwOk" type="button">Забрать фишки</button>
   </div>
 </div>
 
@@ -519,15 +665,9 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   };
   const save = () => store.save(S);
 
-  /* ---------- снег ---------- */
-  function buildSnow() {
-    if (RM) return;
-    let h = '';
-    for (let i = 0; i < 26; i++) {
-      h += `<i style="left:${(rand() * 100).toFixed(1)}%;font-size:${(8 + rand() * 12).toFixed(0)}px;animation-duration:${(9 + rand() * 12).toFixed(1)}s;animation-delay:-${(rand() * 20).toFixed(1)}s;opacity:${(.3 + rand() * .6).toFixed(2)}">❄</i>`;
-    }
-    $('snow').innerHTML = h;
-  }
+  // иконка из спрайта: <svg><use href="#id"></svg>
+  const use = (id, vb = '0 0 64 64', attrs = '') => `<svg viewBox="${vb}" aria-hidden="true" ${attrs}><use href="#${id}"/></svg>`;
+  const stroke = id => use(id, '0 0 24 24', 'fill="none" stroke="currentColor" stroke-width="2"');
 
   /* ---------- звук (Web Audio, без файлов) ---------- */
   let ac = null;
@@ -578,7 +718,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     };
     balRaf = requestAnimationFrame(step);
     $('refill').classList.toggle('low', S.balance < 100);
-    $('balTm').innerHTML = `<span>${fmt(S.balance)}</span>`;
+    $('balTm').textContent = fmt(S.balance);
   }
   function change(d) { S.balance = Math.max(0, Math.round(S.balance + d)); save(); animBal(); }
   function refill() { change(5000); sfx.win(); toast('+5 000 бесплатных фишек', 'win'); }
@@ -601,6 +741,8 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     rain.innerHTML = '';
     if (!RM) for (let i = 0; i < 28; i++) {
       const c = document.createElement('i'); c.className = 'coinf';
+      c.innerHTML = use('chip');
+      c.style.color = ['#d4a84b', '#c8323a', '#1f7a4d', '#202325'][i % 4];
       c.style.left = (rand() * 100) + '%';
       c.style.animationDuration = (1.8 + rand() * 1.6) + 's';
       c.style.animationDelay = (rand() * .8) + 's';
@@ -620,10 +762,12 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     const ul = $('hist');
     $('histCount').textContent = S.history.length;
     if (!S.history.length) { ul.innerHTML = '<li class="empty">Пока ставок нет. Сыграй в любую игру, и здесь появятся последние 10.</li>'; $('net').textContent = ''; return; }
+    const GT = { 'Слоты': ['g-slots', 'i-slots'], 'Рулетка': ['g-roul', 'i-roul'], 'Кости': ['g-dice', 'i-dice'] };
     ul.innerHTML = S.history.map(h => {
       const p = h.win - h.bet;
       const tm = new Date(h.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      return `<li><span class="g">${esc(h.g)}<small>${esc(tm)}</small></span><span class="p ${p >= 0 ? 'plus' : 'minus'}">${p >= 0 ? '+' : '−'}${fmt(Math.abs(p))}</span><span class="d">${esc(h.d)} · ставка ${fmt(h.bet)}</span></li>`;
+      const [gc, gi] = GT[h.g] || GT['Слоты'];
+      return `<li><span class="tile ${gc}">${stroke(gi)}</span><span class="g">${esc(h.g)}<small>${esc(tm)}</small></span><span class="p ${p >= 0 ? 'plus' : 'minus'}">${p >= 0 ? '+' : '−'}${fmt(Math.abs(p))}</span><span class="d">${esc(h.d)} · ставка ${fmt(h.bet)}</span></li>`;
     }).join('');
     const net = S.history.reduce((a, h) => a + h.win - h.bet, 0);
     $('net').innerHTML = `Итог за ${S.history.length}: <b class="${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</b>`;
@@ -659,18 +803,20 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
      ========================================================= */
   // w: вес (как часто выпадает), p: выплата за 3/4/5 подряд (× ставку на линию)
   const SYM = [
-    { s: '🍒', w: 30, p: [6, 18, 50] },
-    { s: '🍋', w: 26, p: [8, 20, 60] },
-    { s: '🔔', w: 18, p: [15, 50, 150] },
-    { s: '🍀', w: 14, p: [25, 100, 300] },
-    { s: '7️⃣', w: 8, p: [80, 300, 1000] },
-    { s: '💎', w: 4, p: [200, 1000, 5000] }
+    // s: id символа в SVG-спрайте (#s-cherry и т.д.), n: название для текста
+    { s: 'cherry', n: 'Вишня', w: 30, p: [6, 18, 50] },
+    { s: 'lemon', n: 'Лимон', w: 26, p: [8, 20, 60] },
+    { s: 'bell', n: 'Колокол', w: 18, p: [15, 50, 150] },
+    { s: 'clover', n: 'Клевер', w: 14, p: [25, 100, 300] },
+    { s: 'seven', n: 'Семёрка', w: 8, p: [80, 300, 1000] },
+    { s: 'diamond', n: 'Бриллиант', w: 4, p: [200, 1000, 5000] }
   ];
+  const NAME = Object.fromEntries(SYM.map(x => [x.s, x.n]));
   const WSUM = SYM.reduce((a, x) => a + x.w, 0);
   const pick = () => { let r = rand() * WSUM; for (const x of SYM) { if ((r -= x.w) < 0) return x.s; } return SYM[0].s; };
   const LINES = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2]];
   const BETS = [100, 500, 1000, 5000];
-  const symHTML = s => `<div class="sym"><span>${s}</span></div>`;
+  const symHTML = s => `<div class="sym">${use('s-' + s)}</div>`;
   let grid = Array.from({ length: 5 }, () => [pick(), pick(), pick()]);
   let spinning = false, tickLoop = 0, reels = [];
 
@@ -689,10 +835,11 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   function renderSlotBets() {
     $('slotBets').innerHTML = BETS.map(b => `<button type="button" data-b="${b}" aria-pressed="${S.slotBet === b}">${b === 5000 ? 'Макс 5K' : fmt(b)}</button>`).join('');
     const lb = S.slotBet / 5;
-    $('payBody').innerHTML = [...SYM].reverse().map(x => `<tr><td>${x.s}</td>${x.p.map(m => `<td>${fmt(lb * m)}</td>`).join('')}</tr>`).join('');
+    $('payBody').innerHTML = [...SYM].reverse().map(x => `<tr><td><span class="pt">${use('s-' + x.s)}${x.n}</span></td>${x.p.map(m => `<td>${fmt(lb * m)}</td>`).join('')}</tr>`).join('');
     $('payNote').textContent = `Суммы для ставки ${fmt(S.slotBet)}: по ${fmt(lb)} на каждую из 5 линий.`;
   }
   function setSlotUI(busy) {
+    document.querySelector('.cab').classList.toggle('spinning', busy); // огни бегут только во время спина
     $('spin').disabled = busy; $('spin').textContent = busy ? 'Крутим…' : 'Крутить';
     $('slotBets').querySelectorAll('button').forEach(b => b.disabled = busy);
   }
@@ -740,7 +887,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
       while (k < 5 && res[k][ln[k]] === s) k++;
       if (k >= 3) {
         win += lb * SYM.find(x => x.s === s).p[k - 3];
-        parts.push(`${s}×${k} на линии ${li + 1}`);
+        parts.push(`${NAME[s]} ×${k} на линии ${li + 1}`);
         hitLines.push(li);
         for (let c = 0; c < k; c++) reels[c].firstElementChild.children[ln[c]].classList.add('hit');
       }
@@ -789,22 +936,36 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     ORDER.forEach((n, i) => {
       const a0 = i * SEG, a1 = a0 + SEG;
       const [x0, y0] = polar(0, 0, 95, a0), [x1, y1] = polar(0, 0, 95, a1), [x2, y2] = polar(0, 0, 66, a1), [x3, y3] = polar(0, 0, 66, a0);
-      const fill = n === 0 ? '#0f9a66' : REDS.has(n) ? '#c8243d' : '#1b1d22';
-      s += `<path d="M${x0} ${y0}A95 95 0 0 1 ${x1} ${y1}L${x2} ${y2}A66 66 0 0 0 ${x3} ${y3}Z" fill="${fill}" stroke="#8d9aab" stroke-width=".5"/>`;
+      const fill = n === 0 ? '#1f8a57' : REDS.has(n) ? '#c8323a' : '#16191a';
+      s += `<path d="M${x0} ${y0}A95 95 0 0 1 ${x1} ${y1}L${x2} ${y2}A66 66 0 0 0 ${x3} ${y3}Z" fill="${fill}" stroke="#c9a050" stroke-width=".6"/>`;
       const am = a0 + SEG / 2, [tx, ty] = polar(0, 0, 81, am);
       s += `<text x="${tx}" y="${ty}" transform="rotate(${am.toFixed(2)} ${tx} ${ty})">${n}</text>`;
     });
     let spokes = '';
-    for (let i = 0; i < 8; i++) { const [x, y] = polar(0, 0, 50, i * 45); spokes += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#dbeeff" stroke-width="2.4" stroke-linecap="round"/>`; }
-    $('wheel').innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><radialGradient id="cone" cx=".4" cy=".35"><stop offset="0" stop-color="#5fbaff"/><stop offset="1" stop-color="#0c1f3b"/></radialGradient></defs><circle r="99" fill="#14161a" stroke="#dbeeff" stroke-width="1.5"/>${s}<circle r="66" fill="#0d0e11" stroke="#8d9aab" stroke-width=".8"/><circle r="53" fill="url(#cone)"/>${spokes}</svg>`;
-    // маленькое колесо на карточке
+    for (let i = 0; i < 8; i++) { const [x, y] = polar(0, 0, 50, i * 45); spokes += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#d9b465" stroke-width="2.6" stroke-linecap="round"/>`; }
+    // обод: золото, внутри: тёмное дерево, в центре: золотая «башенка»
+    $('wheel').innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs>
+      <radialGradient id="cone" cx=".4" cy=".35"><stop offset="0" stop-color="#5a3c1a"/><stop offset="1" stop-color="#1a1008"/></radialGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd08a"/><stop offset=".5" stop-color="#9c7429"/><stop offset="1" stop-color="#e2bd6a"/></linearGradient></defs>
+      <circle r="99" fill="url(#rim)"/><circle r="96" fill="#2a1a06"/>${s}<circle r="66" fill="#120c05" stroke="#c9a050" stroke-width="1"/><circle r="53" fill="url(#cone)"/>${spokes}<circle r="10" fill="#d9b465"/></svg>`;
+    // маленькое колесо на карточке (в перспективе: сплющено по вертикали в разметке)
     let w = '';
     for (let i = 0; i < 18; i++) {
       const a0 = i * 20, a1 = a0 + 20;
-      const [x0, y0] = polar(80, 78, 60, a0), [x1, y1] = polar(80, 78, 60, a1), [x2, y2] = polar(80, 78, 36, a1), [x3, y3] = polar(80, 78, 36, a0);
-      w += `<path d="M${x0} ${y0}A60 60 0 0 1 ${x1} ${y1}L${x2} ${y2}A36 36 0 0 0 ${x3} ${y3}Z" fill="${i === 0 ? '#0f9a66' : i % 2 ? '#ff4d64' : '#111317'}"/>`;
+      const [x0, y0] = polar(0, 0, 72, a0), [x1, y1] = polar(0, 0, 72, a1), [x2, y2] = polar(0, 0, 44, a1), [x3, y3] = polar(0, 0, 44, a0);
+      w += `<path d="M${x0} ${y0}A72 72 0 0 1 ${x1} ${y1}L${x2} ${y2}A44 44 0 0 0 ${x3} ${y3}Z" fill="${i === 0 ? '#1f8a57' : i % 2 ? '#c8323a' : '#16191a'}" stroke="#c9a050" stroke-width="1"/>`;
     }
     $('wedges').innerHTML = w;
+    // стопка фишек на карточке бонуса
+    let st = '';
+    for (let i = 0; i < 6; i++) {
+      const y = 132 - i * 13;
+      st += `<ellipse cx="96" cy="${y + 7}" rx="50" ry="17" fill="#6f531c"/><rect x="46" y="${y}" width="100" height="7" fill="#8a6a26"/>` +
+            `<ellipse cx="96" cy="${y}" rx="50" ry="17" fill="${i === 5 ? '#d4a84b' : '#b8913f'}"/>` +
+            `<ellipse cx="96" cy="${y}" rx="43" ry="14.5" fill="none" stroke="#efe8d6" stroke-width="5" stroke-dasharray="8 11" opacity="${i === 5 ? .9 : .55}"/>`;
+    }
+    st += `<ellipse cx="96" cy="67" rx="26" ry="8.5" fill="none" stroke="#efe8d6" stroke-width="1.5" stroke-dasharray="3 3" opacity=".75"/>`;
+    $('stack').innerHTML = st;
   }
   function buildBoard() {
     let h = `<button type="button" class="cell z" data-k="n0" style="--dc:1;--dr:1/4;--mc:1/4;--mr:1" aria-label="Ставка на 0">0</button>`;
@@ -879,6 +1040,7 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
   function renderDice() {
     const c = S.dChance, under = S.dMode === 'under', m = multOf(c);
     $('dChance').value = c; $('dChanceV').textContent = c + '%';
+    $('dChance').style.setProperty('--p', ((c - 5) / 90 * 100) + '%'); // заливка трека слайдера
     $('dMult').textContent = 'x' + m.toFixed(2);
     $('dCond').textContent = (under ? '< ' : '> ') + (under ? c : 100 - c).toFixed(2);
     const bet = Math.max(0, Math.floor(+$('dBet').value || 0));
@@ -987,7 +1149,6 @@ input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;
     S.dChance = Math.min(95, Math.max(5, Math.round(+S.dChance) || 50));
     if (S.dMode !== 'over') S.dMode = 'under';
     save();
-    buildSnow();
     shown = S.balance; $('bal').textContent = fmt(S.balance); animBal();
     renderSound(); renderHist();
     buildSlots(); buildWheel(); buildBoard(); renderBets(); renderLast();
