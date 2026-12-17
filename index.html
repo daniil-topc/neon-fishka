@@ -229,8 +229,11 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:400;line-height:1.15;lett
 .lines{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;z-index:2}
 .lines polyline{fill:none;stroke:#a87a22;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.92}
 .ctrl{margin-top:26px}
-.pay{margin-top:34px;padding-top:28px;border-top:1px solid var(--line);display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:800px){.pay{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+/* flex-wrap: колонка таблицы не сжимается уже своего содержимого (min-width:auto),
+   поэтому «Линии» уходят вниз, когда рядом не хватает места */
+.pay{margin-top:34px;padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:32px}
+.pay>div:first-child{flex:1.4 1 440px;max-width:100%}
+.pay>div:last-child{flex:1 1 260px;min-width:0}
 .pay h3{font-size:21px;margin-bottom:12px}
 .pay p{margin:12px 0 0;color:var(--muted);font-size:14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -256,6 +259,13 @@ td:not(:first-child){font-weight:600}
   .pt{gap:8px}.pt svg{width:22px;height:22px}
   .pm.l{left:-11px}.pm.r{right:-11px}
 }
+/* на узком телефоне суммы при макс. ставке не влезают: оставляем иконку,
+   название прячем только визуально (скринридер его прочтёт) */
+@media(max-width:480px){
+  .pn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  th,td{padding:8px 3px}
+}
+@media(max-width:360px){th,td{font-size:12px;padding:8px 2px}.pt svg{width:18px;height:18px}}
 
 /* ===== рулетка ===== */
 .rl{display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:center}
@@ -989,7 +999,7 @@ input[type=number]:focus-visible{border-color:var(--gold);outline-offset:1px}
   function renderSlotBets() {
     $('slotBets').innerHTML = BETS.map(b => `<button type="button" data-b="${b}" aria-pressed="${S.slotBet === b}">${b === 5000 ? 'Макс 5K' : fmt(b)}</button>`).join('');
     const lb = S.slotBet / 5;
-    $('payBody').innerHTML = [...SYM].reverse().map(x => `<tr><td><span class="pt">${use('s-' + x.s)}${x.n}</span></td>${x.p.map(m => `<td>${fmt(lb * m)}</td>`).join('')}</tr>`).join('');
+    $('payBody').innerHTML = [...SYM].reverse().map(x => `<tr><td><span class="pt">${use('s-' + x.s)}<span class="pn">${x.n}</span></span></td>${x.p.map(m => `<td>${fmt(lb * m)}</td>`).join('')}</tr>`).join('');
     $('payNote').textContent = `Суммы для ставки ${fmt(S.slotBet)}: по ${fmt(lb)} на каждую из 5 линий.`;
   }
   function setSlotUI(busy) {
